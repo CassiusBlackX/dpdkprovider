@@ -7,7 +7,7 @@
 
 int main() {
   char dl_path[256];
-  snprintf(dl_path, sizeof(dl_path), "%s/frontend/vcprov.so", PROJECT_BUILD_DIR);
+  snprintf(dl_path, sizeof(dl_path), "%s/frontend/dpdkprov.so", PROJECT_BUILD_DIR);
   printf("dl_path: %s\n", dl_path);
   void *h = dlopen(dl_path, RTLD_NOW | RTLD_GLOBAL);
   if (!h) {

@@ -38,19 +38,19 @@ int main(int argc, char **argv) {
   assert(pubkey && "failed to duplicate public key object");
 
   // prepare plaintext
-  const unsigned char plaintext[] = "Hello vcprov Provider";
+  const unsigned char plaintext[] = "Hello dpdkprov Provider";
   printf("original plain text:\n");
   printf("%s\n", plaintext);
   size_t plaintext_len = sizeof(plaintext) - 1;
 
   // load provider
-  OSSL_PROVIDER *prov_vcprov = OSSL_PROVIDER_load(NULL, "vcprov");
-  assert(prov_vcprov && "failed to load prov_vcprov");
-  printf("loaded vcprov provider\n");
+  OSSL_PROVIDER *prov_dpdkprov = OSSL_PROVIDER_load(NULL, "dpdkprov");
+  assert(prov_dpdkprov && "failed to load prov_dpdkprov");
+  printf("loaded dpdkprov provider\n");
 
   // create sign ctx
   // BUG: providing privkey here, even for encrypt
-  EVP_PKEY_CTX *sign_ctx = EVP_PKEY_CTX_new_from_pkey(NULL, privkey, "provider=vcprov");
+  EVP_PKEY_CTX *sign_ctx = EVP_PKEY_CTX_new_from_pkey(NULL, privkey, "provider=dpdkprov");
   assert(sign_ctx && "failed to create signing context");
   ret = EVP_PKEY_sign_init(sign_ctx);
   assert(ret > 0 && "EVP_PKEY_sign_init failed");
@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
   printf("RSA sign success, signature length: %zu\n", sig_len);
 
   // verify
-  EVP_PKEY_CTX *verify_ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pubkey, "provider=vcprov");
+  EVP_PKEY_CTX *verify_ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pubkey, "provider=dpdkprov");
   assert(verify_ctx && "failed to create verification context");
   ret = EVP_PKEY_verify_init(verify_ctx);
   assert(ret > 0 && "EVP_PKEY_verify_init failed");
@@ -97,6 +97,6 @@ int main(int argc, char **argv) {
   EVP_PKEY_CTX_free(verify_ctx);
   EVP_PKEY_free(pubkey);
   EVP_PKEY_free(privkey);
-  OSSL_PROVIDER_unload(prov_vcprov);
+  OSSL_PROVIDER_unload(prov_dpdkprov);
   return 0;
 }

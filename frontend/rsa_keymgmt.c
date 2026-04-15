@@ -31,35 +31,35 @@
   (OSSL_KEYMGMT_SELECT_KEYPAIR | OSSL_KEYMGMT_SELECT_OTHER_PARAMETERS)
 #define RSA_MIN_MODULES_BITS 512
 #define RSA_DEFAULT_MD "SHA256"
-#define vcprov_rsa_gen_basic                                                  \
+#define dpdkprov_rsa_gen_basic                                                  \
   OSSL_PARAM_size_t(OSSL_PKEY_PARAM_RSA_BITS, NULL),                           \
       OSSL_PARAM_size_t(OSSL_PKEY_PARAM_RSA_PRIMES, NULL),                     \
       OSSL_PARAM_BN(OSSL_PKEY_PARAM_RSA_E, NULL, 0)
 
-#define vcprov_rsa_gen_pss                                                    \
+#define dpdkprov_rsa_gen_pss                                                    \
   OSSL_PARAM_utf8_string(OSSL_PKEY_PARAM_RSA_DIGEST, NULL, 0),                 \
       OSSL_PARAM_utf8_string(OSSL_PKEY_PARAM_RSA_DIGEST_PROPS, NULL, 0),       \
       OSSL_PARAM_utf8_string(OSSL_PKEY_PARAM_RSA_MASKGENFUNC, NULL, 0),        \
       OSSL_PARAM_utf8_string(OSSL_PKEY_PARAM_RSA_MGF1_DIGEST, NULL, 0),        \
       OSSL_PARAM_int(OSSL_PKEY_PARAM_RSA_PSS_SALTLEN, NULL)
 
-static OSSL_FUNC_keymgmt_new_fn vcprov_rsa_keymgmt_new;
-static OSSL_FUNC_keymgmt_free_fn vcprov_rsa_keymgmt_free;
-static OSSL_FUNC_keymgmt_has_fn vcprov_rsa_keymgmt_has;
-static OSSL_FUNC_keymgmt_import_fn vcprov_rsa_keymgmt_import;
-static OSSL_FUNC_keymgmt_import_types_fn vcprov_rsa_keymgmt_import_types;
-static OSSL_FUNC_keymgmt_gen_init_fn vcprov_rsa_keymgmt_gen_init;
-static OSSL_FUNC_keymgmt_gen_set_params_fn vcprov_rsa_keymgmt_gen_set_params;
+static OSSL_FUNC_keymgmt_new_fn dpdkprov_rsa_keymgmt_new;
+static OSSL_FUNC_keymgmt_free_fn dpdkprov_rsa_keymgmt_free;
+static OSSL_FUNC_keymgmt_has_fn dpdkprov_rsa_keymgmt_has;
+static OSSL_FUNC_keymgmt_import_fn dpdkprov_rsa_keymgmt_import;
+static OSSL_FUNC_keymgmt_import_types_fn dpdkprov_rsa_keymgmt_import_types;
+static OSSL_FUNC_keymgmt_gen_init_fn dpdkprov_rsa_keymgmt_gen_init;
+static OSSL_FUNC_keymgmt_gen_set_params_fn dpdkprov_rsa_keymgmt_gen_set_params;
 static OSSL_FUNC_keymgmt_gen_settable_params_fn
-    vcprov_rsa_keymgmt_gen_settable_params;
-static OSSL_FUNC_keymgmt_gen_fn vcprov_rsa_keymgmt_gen;
-static OSSL_FUNC_keymgmt_gen_cleanup_fn vcprov_rsa_keymgmt_gen_cleanup;
-static OSSL_FUNC_keymgmt_load_fn vcprov_rsa_keymgmt_load;
-static OSSL_FUNC_keymgmt_get_params_fn vcprov_rsa_keymgmt_get_params;
-static OSSL_FUNC_keymgmt_gettable_params_fn vcprov_rsa_keymgmt_gettable_params;
-static OSSL_FUNC_keymgmt_export_fn vcprov_rsa_keymgmt_export;
-static OSSL_FUNC_keymgmt_export_types_fn vcprov_rsa_keymgmt_export_types;
-static OSSL_FUNC_keymgmt_match_fn vcprov_rsa_keymgmt_match;
+    dpdkprov_rsa_keymgmt_gen_settable_params;
+static OSSL_FUNC_keymgmt_gen_fn dpdkprov_rsa_keymgmt_gen;
+static OSSL_FUNC_keymgmt_gen_cleanup_fn dpdkprov_rsa_keymgmt_gen_cleanup;
+static OSSL_FUNC_keymgmt_load_fn dpdkprov_rsa_keymgmt_load;
+static OSSL_FUNC_keymgmt_get_params_fn dpdkprov_rsa_keymgmt_get_params;
+static OSSL_FUNC_keymgmt_gettable_params_fn dpdkprov_rsa_keymgmt_gettable_params;
+static OSSL_FUNC_keymgmt_export_fn dpdkprov_rsa_keymgmt_export;
+static OSSL_FUNC_keymgmt_export_types_fn dpdkprov_rsa_keymgmt_export_types;
+static OSSL_FUNC_keymgmt_match_fn dpdkprov_rsa_keymgmt_match;
 
 /**
  * @brief Allocates and initializes a new VCPROV_RSA structure for RSA key
@@ -75,13 +75,13 @@ static OSSL_FUNC_keymgmt_match_fn vcprov_rsa_keymgmt_match;
  * @return Pointer to the newly allocated VCPROV_RSA structure, or NULL on
  * failure.
  */
-static void *vcprov_rsa_keymgmt_new(void *provctx) {
+static void *dpdkprov_rsa_keymgmt_new(void *provctx) {
   log_debug("%s", __func__);
   OSSL_LIB_CTX *libctx = prov_libctx_of(provctx);
-  VCPROV_RSA *rsa = vcprov_rsa_new_with_ctx(libctx);
+  VCPROV_RSA *rsa = dpdkprov_rsa_new_with_ctx(libctx);
   if (rsa != NULL) {
-    vcprov_rsa_clear_flags(rsa, RSA_FLAG_TYPE_MASK);
-    vcprov_rsa_set_flags(rsa, RSA_FLAG_TYPE_RSA);
+    dpdkprov_rsa_clear_flags(rsa, RSA_FLAG_TYPE_MASK);
+    dpdkprov_rsa_set_flags(rsa, RSA_FLAG_TYPE_RSA);
   }
   return rsa;
 }
@@ -95,9 +95,9 @@ static void *vcprov_rsa_keymgmt_new(void *provctx) {
  *
  * @param keydata  Pointer to the VCPROV_RSA structure to free.
  */
-static void vcprov_rsa_keymgmt_free(void *keydata) {
+static void dpdkprov_rsa_keymgmt_free(void *keydata) {
   log_debug("%s", __func__);
-  vcprov_rsa_free(keydata);
+  dpdkprov_rsa_free(keydata);
 }
 
 /**
@@ -115,7 +115,7 @@ static void vcprov_rsa_keymgmt_free(void *keydata) {
  *
  * @return 1 if all requested components are present, 0 otherwise.
  */
-static int vcprov_rsa_keymgmt_has(const void *keydata, int selection) {
+static int dpdkprov_rsa_keymgmt_has(const void *keydata, int selection) {
   log_debug("enter %s", __func__);
   const VCPROV_RSA *rsa = keydata;
   int ok = 1;
@@ -125,11 +125,11 @@ static int vcprov_rsa_keymgmt_has(const void *keydata, int selection) {
     return 1;
   // OSSL_KEYMGMT_SELECT_OTHER_PARAMETERS are always available even if empty
   if ((selection & OSSL_KEYMGMT_SELECT_KEYPAIR) != 0)
-    ok = ok && (vcprov_rsa_get0_n(rsa) != NULL);
+    ok = ok && (dpdkprov_rsa_get0_n(rsa) != NULL);
   if ((selection & OSSL_KEYMGMT_SELECT_PUBLIC_KEY) != 0)
-    ok = ok && (vcprov_rsa_get0_e(rsa) != NULL);
+    ok = ok && (dpdkprov_rsa_get0_e(rsa) != NULL);
   if ((selection & OSSL_KEYMGMT_SELECT_PRIVATE_KEY) != 0)
-    ok = ok && (vcprov_rsa_get0_d(rsa) != NULL);
+    ok = ok && (dpdkprov_rsa_get0_d(rsa) != NULL);
   return ok;
 }
 
@@ -151,7 +151,7 @@ static int vcprov_rsa_keymgmt_has(const void *keydata, int selection) {
  *
  * @return 1 on success, 0 on failure.
  */
-static int vcprov_rsa_keymgmt_import(void *keydata, int selection,
+static int dpdkprov_rsa_keymgmt_import(void *keydata, int selection,
                                       const OSSL_PARAM params[]) {
   log_debug("%s, selection: 0x%x", __func__, selection);
   VCPROV_RSA *rsa = keydata;
@@ -163,19 +163,19 @@ static int vcprov_rsa_keymgmt_import(void *keydata, int selection,
     return 0;
   if ((selection & VCPROV_RSA_POSSIBLE_SELECTIONS) == 0)
     return 0;
-  rsa_type = vcprov_rsa_test_flags(rsa, RSA_FLAG_TYPE_MASK);
+  rsa_type = dpdkprov_rsa_test_flags(rsa, RSA_FLAG_TYPE_MASK);
 
   if ((selection & OSSL_KEYMGMT_SELECT_OTHER_PARAMETERS) != 0) {
-    ok = ok && vcprov_pss_params_fromdata(vcprov_rsa_get0_pss_params_30(rsa),
+    ok = ok && dpdkprov_pss_params_fromdata(dpdkprov_rsa_get0_pss_params_30(rsa),
                                            &pss_defaults_set, params, rsa_type,
-                                           vcprov_rsa_get0_libctx(rsa));
+                                           dpdkprov_rsa_get0_libctx(rsa));
   }
   if ((selection & OSSL_KEYMGMT_SELECT_KEYPAIR) != 0) {
     int include_private = selection & OSSL_KEYMGMT_SELECT_PRIVATE_KEY ? 1 : 0;
     ok = ok && import_rsa_private_key(rsa, params, include_private);
-    if (ok && vcprov_rsa_bits(rsa) != 2048) {
-      log_error("vcprov only supports rsa2048, got bits=%d",
-                vcprov_rsa_bits(rsa));
+    if (ok && dpdkprov_rsa_bits(rsa) != 2048) {
+      log_error("dpdkprov only supports rsa2048, got bits=%d",
+                dpdkprov_rsa_bits(rsa));
       ok = 0;
     }
   }
@@ -184,7 +184,7 @@ static int vcprov_rsa_keymgmt_import(void *keydata, int selection,
 }
 
 /**
- * @brief Retrieves the list of importable parameter types for vcprov RSA key
+ * @brief Retrieves the list of importable parameter types for dpdkprov RSA key
  * management.
  *
  * This function returns an array of OSSL_PARAM descriptors that specify which
@@ -198,9 +198,9 @@ static int vcprov_rsa_keymgmt_import(void *keydata, int selection,
  * @return Pointer to an array of OSSL_PARAM descriptors, or NULL if none are
  * available.
  */
-static const OSSL_PARAM *vcprov_rsa_keymgmt_import_types(int selection) {
+static const OSSL_PARAM *dpdkprov_rsa_keymgmt_import_types(int selection) {
   log_debug("%s", __func__);
-  return vcprov_rsa_imexport_types(selection);
+  return dpdkprov_rsa_imexport_types(selection);
 }
 
 /**
@@ -217,7 +217,7 @@ static const OSSL_PARAM *vcprov_rsa_keymgmt_import_types(int selection) {
  *
  * @return 1 on success, 0 on failure.
  */
-static int vcprov_rsa_keymgmt_gen_set_params(void *genctx,
+static int dpdkprov_rsa_keymgmt_gen_set_params(void *genctx,
                                               const OSSL_PARAM params[]) {
   log_debug("%s", __func__);
   VCPROV_RSA_GEN_CTX *gctx = genctx;
@@ -228,7 +228,7 @@ static int vcprov_rsa_keymgmt_gen_set_params(void *genctx,
     if (!OSSL_PARAM_get_size_t(p, &gctx->nbits))
       return 0;
     if (gctx->nbits != 2048) {
-      log_error("vcprov only supports rsa2048 keygen, requested bits=%zu",
+      log_error("dpdkprov only supports rsa2048 keygen, requested bits=%zu",
                 gctx->nbits);
       return 0;
     }
@@ -243,7 +243,7 @@ static int vcprov_rsa_keymgmt_gen_set_params(void *genctx,
     return 0;
   /* only attempt to get PSS parameters when generating an rsa-pss key */
   if (gctx->rsa_type == RSA_FLAG_TYPE_RSASSAPSS &&
-      !vcprov_pss_params_fromdata(&gctx->pss_params, &gctx->pss_defaults_set,
+      !dpdkprov_pss_params_fromdata(&gctx->pss_params, &gctx->pss_defaults_set,
                                    params, gctx->rsa_type, gctx->libctx))
     return 0;
   return 1;
@@ -268,7 +268,7 @@ static int vcprov_rsa_keymgmt_gen_set_params(void *genctx,
  * @return Pointer to the newly allocated VCPROV_RSA_GEN_CTX structure, or NULL on
  * failure.
  */
-static void *vcprov_gen_init(void *provctx, int selection, int rsa_type,
+static void *dpdkprov_gen_init(void *provctx, int selection, int rsa_type,
                               const OSSL_PARAM params[]) {
   log_debug("%s", __func__);
   OSSL_LIB_CTX *libctx = prov_libctx_of(provctx);
@@ -288,7 +288,7 @@ static void *vcprov_gen_init(void *provctx, int selection, int rsa_type,
   } else {
     goto err;
   }
-  if (!vcprov_rsa_keymgmt_gen_set_params(gctx, params)) {
+  if (!dpdkprov_rsa_keymgmt_gen_set_params(gctx, params)) {
     log_error("failed to set gen params");
     goto err;
   }
@@ -300,17 +300,17 @@ err:
   return NULL;
 }
 
-static void *vcprov_rsa_keymgmt_gen_init(void *provctx, int selection,
+static void *dpdkprov_rsa_keymgmt_gen_init(void *provctx, int selection,
                                           const OSSL_PARAM params[]) {
   log_debug("%s", __func__);
-  return vcprov_gen_init(provctx, selection, RSA_FLAG_TYPE_RSA, params);
+  return dpdkprov_gen_init(provctx, selection, RSA_FLAG_TYPE_RSA, params);
 }
 
 static const OSSL_PARAM *
-vcprov_rsa_keymgmt_gen_settable_params(ossl_unused void *genctx,
+dpdkprov_rsa_keymgmt_gen_settable_params(ossl_unused void *genctx,
                                         ossl_unused void *provctx) {
   log_debug("%s", __func__);
-  static OSSL_PARAM settable[] = {vcprov_rsa_gen_basic, OSSL_PARAM_END};
+  static OSSL_PARAM settable[] = {dpdkprov_rsa_gen_basic, OSSL_PARAM_END};
   return settable;
 }
 
@@ -333,7 +333,7 @@ vcprov_rsa_keymgmt_gen_settable_params(ossl_unused void *genctx,
  *
  * @return Pointer to the newly generated VCPROV_RSA key, or NULL on failure.
  */
-static void *vcprov_rsa_keymgmt_gen(void *genctx, OSSL_CALLBACK *osslcb,
+static void *dpdkprov_rsa_keymgmt_gen(void *genctx, OSSL_CALLBACK *osslcb,
                                      void *cbarg) {
   log_debug("%s", __func__);
   VCPROV_RSA_GEN_CTX *gctx = genctx;
@@ -344,7 +344,7 @@ static void *vcprov_rsa_keymgmt_gen(void *genctx, OSSL_CALLBACK *osslcb,
   switch (gctx->rsa_type) {
   case RSA_FLAG_TYPE_RSA:
     /* for plain rsa keys, PSS parameters must not be set */
-    if (vcprov_rsa_pss_params_30_is_unrestricted(&gctx->pss_params))
+    if (dpdkprov_rsa_pss_params_30_is_unrestricted(&gctx->pss_params))
       goto err;
     break;
   case RSA_FLAG_TYPE_RSASSAPSS:
@@ -356,7 +356,7 @@ static void *vcprov_rsa_keymgmt_gen(void *genctx, OSSL_CALLBACK *osslcb,
   default:
     return NULL;
   }
-  if ((rsa_tmp = vcprov_rsa_new_with_ctx(gctx->libctx)) == NULL) {
+  if ((rsa_tmp = dpdkprov_rsa_new_with_ctx(gctx->libctx)) == NULL) {
     log_error("failed to new rsa with ctx");
     return NULL;
   }
@@ -364,19 +364,19 @@ static void *vcprov_rsa_keymgmt_gen(void *genctx, OSSL_CALLBACK *osslcb,
   gctx->cbarg = cbarg;
   gencb = BN_GENCB_new();
   if (gencb != NULL)
-    BN_GENCB_set(gencb, vcprov_rsa_gencb, genctx);
+    BN_GENCB_set(gencb, dpdkprov_rsa_gencb, genctx);
   if (!rsa_generate_swkey(rsa_tmp, (int)gctx->nbits, gctx->pub_exp, gencb)) {
     log_error("failed to generate sw key");
     goto err;
   }
-  vcprov_rsa_clear_flags(rsa_tmp, RSA_FLAG_TYPE_MASK);
-  vcprov_rsa_set_flags(rsa_tmp, gctx->rsa_type);
+  dpdkprov_rsa_clear_flags(rsa_tmp, RSA_FLAG_TYPE_MASK);
+  dpdkprov_rsa_set_flags(rsa_tmp, gctx->rsa_type);
   rsa = rsa_tmp;
   rsa_tmp = NULL;
 
 err:
   BN_GENCB_free(gencb);
-  vcprov_rsa_free(rsa_tmp);
+  dpdkprov_rsa_free(rsa_tmp);
   return NULL;
 }
 
@@ -390,7 +390,7 @@ err:
  *
  * @param genctx  Pointer to the VCPROV_RSA_GEN_CTX structure to free.
  */
-static void vcprov_rsa_keymgmt_gen_cleanup(void *genctx) {
+static void dpdkprov_rsa_keymgmt_gen_cleanup(void *genctx) {
   log_debug("%s", __func__);
   VCPROV_RSA_GEN_CTX *gctx = genctx;
   if (gctx == NULL)
@@ -422,7 +422,7 @@ static void *common_load(const void *reference, size_t reference_sz,
   VCPROV_RSA *rsa = NULL;
   if (reference_sz == sizeof(VCPROV_RSA *)) {
     rsa = *(VCPROV_RSA **)reference;
-    if (vcprov_rsa_test_flags(rsa, RSA_FLAG_TYPE_MASK) != rsa_type)
+    if (dpdkprov_rsa_test_flags(rsa, RSA_FLAG_TYPE_MASK) != rsa_type)
       return NULL;
     *(VCPROV_RSA **)reference = NULL;
     return rsa;
@@ -430,7 +430,7 @@ static void *common_load(const void *reference, size_t reference_sz,
   return NULL;
 }
 
-static void *vcprov_rsa_keymgmt_load(const void *reference,
+static void *dpdkprov_rsa_keymgmt_load(const void *reference,
                                       size_t reference_sz) {
   log_debug("%s", __func__);
   return common_load(reference, reference_sz, RSA_FLAG_TYPE_RSA);
@@ -451,19 +451,19 @@ static void *vcprov_rsa_keymgmt_load(const void *reference,
  *
  * @return 1 on success, 0 on failure.
  */
-static int vcprov_rsa_keymgmt_get_params(void *key, OSSL_PARAM params[]) {
+static int dpdkprov_rsa_keymgmt_get_params(void *key, OSSL_PARAM params[]) {
   log_debug("%s", __func__);
   VCPROV_RSA *rsa = key;
   const VCPROV_RSA_PSS_PARAMS_30 *pss_params =
-      vcprov_rsa_get0_pss_params_30(rsa);
-  int rsa_type = vcprov_rsa_test_flags(rsa, RSA_FLAG_TYPE_MASK);
+      dpdkprov_rsa_get0_pss_params_30(rsa);
+  int rsa_type = dpdkprov_rsa_test_flags(rsa, RSA_FLAG_TYPE_MASK);
   OSSL_PARAM *p;
-  int empty = vcprov_rsa_get0_n(rsa) == NULL;
+  int empty = dpdkprov_rsa_get0_n(rsa) == NULL;
   int ret = 0;
 
   log_debug("n is empty: %d", empty);
   if ((p = OSSL_PARAM_locate(params, OSSL_PKEY_PARAM_BITS)) != NULL) {
-    if (empty || !OSSL_PARAM_set_int(p, vcprov_rsa_bits(rsa)))
+    if (empty || !OSSL_PARAM_set_int(p, dpdkprov_rsa_bits(rsa)))
       return 0;
   }
   // FIXME: deprecated function used here
@@ -471,7 +471,7 @@ static int vcprov_rsa_keymgmt_get_params(void *key, OSSL_PARAM params[]) {
       (empty || !OSSL_PARAM_set_int(p, RSA_security_bits(rsa))))
     return 0;
   if ((p = OSSL_PARAM_locate(params, OSSL_PKEY_PARAM_MAX_SIZE)) != NULL &&
-      (empty || !OSSL_PARAM_set_int(p, vcprov_rsa_size(rsa))))
+      (empty || !OSSL_PARAM_set_int(p, dpdkprov_rsa_size(rsa))))
     return 0;
   /*
    * for restricted RSA-PSS keys, we ignore the default digest request
@@ -479,7 +479,7 @@ static int vcprov_rsa_keymgmt_get_params(void *key, OSSL_PARAM params[]) {
    */
   if ((p = OSSL_PARAM_locate(params, OSSL_PKEY_PARAM_DEFAULT_DIGEST)) != NULL &&
       (rsa_type != RSA_FLAG_TYPE_RSASSAPSS ||
-       vcprov_rsa_pss_params_30_is_unrestricted(pss_params))) {
+       dpdkprov_rsa_pss_params_30_is_unrestricted(pss_params))) {
     if (!OSSL_PARAM_set_utf8_string(p, RSA_DEFAULT_MD))
       return 0;
   }
@@ -490,20 +490,20 @@ static int vcprov_rsa_keymgmt_get_params(void *key, OSSL_PARAM params[]) {
   if ((p = OSSL_PARAM_locate(params, OSSL_PKEY_PARAM_MANDATORY_DIGEST)) !=
           NULL &&
       rsa_type == RSA_FLAG_TYPE_RSASSAPSS &&
-      !vcprov_rsa_pss_params_30_is_unrestricted(pss_params)) {
-    const char *mdname = vcprov_rsa_oaeppss_nid2name(
-        vcprov_rsa_pss_params_30_hashalg(pss_params));
+      !dpdkprov_rsa_pss_params_30_is_unrestricted(pss_params)) {
+    const char *mdname = dpdkprov_rsa_oaeppss_nid2name(
+        dpdkprov_rsa_pss_params_30_hashalg(pss_params));
     if (mdname == NULL || !OSSL_PARAM_set_utf8_string(p, mdname))
       return 0;
   }
   log_debug("%s completed", __func__);
   ret = (rsa_type != RSA_FLAG_TYPE_RSASSAPSS ||
-         vcprov_rsa_pss_params_30_todata(pss_params, NULL, params)) &&
-        vcprov_rsa_todata(rsa, NULL, params, 1);
+         dpdkprov_rsa_pss_params_30_todata(pss_params, NULL, params)) &&
+        dpdkprov_rsa_todata(rsa, NULL, params, 1);
   return ret;
 }
 
-static const OSSL_PARAM *vcprov_rsa_keymgmt_gettable_params(void *provctx) {
+static const OSSL_PARAM *dpdkprov_rsa_keymgmt_gettable_params(void *provctx) {
   log_debug("%s", __func__);
   static const OSSL_PARAM rsa_params[] = {
       OSSL_PARAM_int(OSSL_PKEY_PARAM_BITS, NULL),
@@ -531,13 +531,13 @@ static const OSSL_PARAM *vcprov_rsa_keymgmt_gettable_params(void *provctx) {
  *
  * @return 1 on success, 0 on failure.
  */
-static int vcprov_rsa_keymgmt_export(void *keydata, int selection,
+static int dpdkprov_rsa_keymgmt_export(void *keydata, int selection,
                                       OSSL_CALLBACK *param_callback,
                                       void *cbarg) {
   log_debug("%s", __func__);
   VCPROV_RSA *rsa = keydata;
   const VCPROV_RSA_PSS_PARAMS_30 *pss_params =
-      vcprov_rsa_get0_pss_params_30(rsa);
+      dpdkprov_rsa_get0_pss_params_30(rsa);
   OSSL_PARAM_BLD *tmpl;
   OSSL_PARAM *params = NULL;
   int ok = 1;
@@ -557,11 +557,11 @@ static int vcprov_rsa_keymgmt_export(void *keydata, int selection,
   }
 
   if ((selection & OSSL_KEYMGMT_SELECT_OTHER_PARAMETERS) != 0)
-    ok = ok && (vcprov_rsa_pss_params_30_is_unrestricted(pss_params) ||
-                vcprov_rsa_pss_params_30_todata(pss_params, tmpl, NULL));
+    ok = ok && (dpdkprov_rsa_pss_params_30_is_unrestricted(pss_params) ||
+                dpdkprov_rsa_pss_params_30_todata(pss_params, tmpl, NULL));
   if ((selection & OSSL_KEYMGMT_SELECT_KEYPAIR) != 0) {
     int include_private = selection & OSSL_KEYMGMT_SELECT_PRIVATE_KEY ? 1 : 0;
-    ok = ok && vcprov_rsa_todata(rsa, tmpl, NULL, include_private);
+    ok = ok && dpdkprov_rsa_todata(rsa, tmpl, NULL, include_private);
   }
   if (!ok || (params = OSSL_PARAM_BLD_to_param(tmpl)) == NULL) {
     ok = 0;
@@ -589,9 +589,9 @@ err:
  * @return Pointer to an array of OSSL_PARAM descriptors, or NULL if none are
  * available.
  */
-static const OSSL_PARAM *vcprov_rsa_keymgmt_export_types(int selection) {
+static const OSSL_PARAM *dpdkprov_rsa_keymgmt_export_types(int selection) {
   log_debug("%s", __func__);
-  return vcprov_rsa_imexport_types(selection);
+  return dpdkprov_rsa_imexport_types(selection);
 }
 
 /**
@@ -609,7 +609,7 @@ static const OSSL_PARAM *vcprov_rsa_keymgmt_export_types(int selection) {
  *
  * @return 1 if all selected components match, 0 otherwise.
  */
-static int vcprov_rsa_keymgmt_match(const void *keydata1, const void *keydata2,
+static int dpdkprov_rsa_keymgmt_match(const void *keydata1, const void *keydata2,
                                      int selection) {
   log_debug("%s", __func__);
   const VCPROV_RSA *rsa1 = keydata1;
@@ -617,20 +617,20 @@ static int vcprov_rsa_keymgmt_match(const void *keydata1, const void *keydata2,
   int ok = 1;
 
   // there is always an |e|
-  ok = ok && BN_cmp(vcprov_rsa_get0_e(rsa1), vcprov_rsa_get0_e(rsa2)) == 0;
+  ok = ok && BN_cmp(dpdkprov_rsa_get0_e(rsa1), dpdkprov_rsa_get0_e(rsa2)) == 0;
   if ((selection & OSSL_KEYMGMT_SELECT_KEYPAIR) != 0) {
     int key_checked = 0;
     if ((selection & OSSL_KEYMGMT_SELECT_PUBLIC_KEY) != 0) {
-      const BIGNUM *p1 = vcprov_rsa_get0_n(rsa1);
-      const BIGNUM *p2 = vcprov_rsa_get0_n(rsa2);
+      const BIGNUM *p1 = dpdkprov_rsa_get0_n(rsa1);
+      const BIGNUM *p2 = dpdkprov_rsa_get0_n(rsa2);
       if (p1 != NULL && p2 != NULL) {
         ok = ok && BN_cmp(p1, p2) == 0;
         key_checked = 1;
       }
     }
     if (!key_checked && (selection & OSSL_KEYMGMT_SELECT_PRIVATE_KEY) != 0) {
-      const BIGNUM *p1 = vcprov_rsa_get0_d(rsa1);
-      const BIGNUM *p2 = vcprov_rsa_get0_d(rsa2);
+      const BIGNUM *p1 = dpdkprov_rsa_get0_d(rsa1);
+      const BIGNUM *p2 = dpdkprov_rsa_get0_d(rsa2);
       if (p1 != NULL && p2 != NULL) {
         ok = ok && BN_cmp(p1, p2) == 0;
         key_checked = 1;
@@ -641,30 +641,30 @@ static int vcprov_rsa_keymgmt_match(const void *keydata1, const void *keydata2,
   return ok;
 }
 
-const OSSL_DISPATCH vcprov_rsa_keymgmt_functions[] = {
-    {OSSL_FUNC_KEYMGMT_NEW, (void (*)(void))vcprov_rsa_keymgmt_new},
-    {OSSL_FUNC_KEYMGMT_FREE, (void (*)(void))vcprov_rsa_keymgmt_free},
-    {OSSL_FUNC_KEYMGMT_HAS, (void (*)(void))vcprov_rsa_keymgmt_has},
-    {OSSL_FUNC_KEYMGMT_IMPORT, (void (*)(void))vcprov_rsa_keymgmt_import},
+const OSSL_DISPATCH dpdkprov_rsa_keymgmt_functions[] = {
+    {OSSL_FUNC_KEYMGMT_NEW, (void (*)(void))dpdkprov_rsa_keymgmt_new},
+    {OSSL_FUNC_KEYMGMT_FREE, (void (*)(void))dpdkprov_rsa_keymgmt_free},
+    {OSSL_FUNC_KEYMGMT_HAS, (void (*)(void))dpdkprov_rsa_keymgmt_has},
+    {OSSL_FUNC_KEYMGMT_IMPORT, (void (*)(void))dpdkprov_rsa_keymgmt_import},
     {OSSL_FUNC_KEYMGMT_IMPORT_TYPES,
-     (void (*)(void))vcprov_rsa_keymgmt_import_types},
-    {OSSL_FUNC_KEYMGMT_GEN_INIT, (void (*)(void))vcprov_rsa_keymgmt_gen_init},
+     (void (*)(void))dpdkprov_rsa_keymgmt_import_types},
+    {OSSL_FUNC_KEYMGMT_GEN_INIT, (void (*)(void))dpdkprov_rsa_keymgmt_gen_init},
     {OSSL_FUNC_KEYMGMT_GEN_SET_PARAMS,
-     (void (*)(void))vcprov_rsa_keymgmt_gen_set_params},
+     (void (*)(void))dpdkprov_rsa_keymgmt_gen_set_params},
     {OSSL_FUNC_KEYMGMT_GEN_SETTABLE_PARAMS,
-     (void (*)(void))vcprov_rsa_keymgmt_gen_settable_params},
-    {OSSL_FUNC_KEYMGMT_GEN, (void (*)(void))vcprov_rsa_keymgmt_gen},
+     (void (*)(void))dpdkprov_rsa_keymgmt_gen_settable_params},
+    {OSSL_FUNC_KEYMGMT_GEN, (void (*)(void))dpdkprov_rsa_keymgmt_gen},
     {OSSL_FUNC_KEYMGMT_GEN_CLEANUP,
-     (void (*)(void))vcprov_rsa_keymgmt_gen_cleanup},
-    {OSSL_FUNC_KEYMGMT_LOAD, (void (*)(void))vcprov_rsa_keymgmt_load},
+     (void (*)(void))dpdkprov_rsa_keymgmt_gen_cleanup},
+    {OSSL_FUNC_KEYMGMT_LOAD, (void (*)(void))dpdkprov_rsa_keymgmt_load},
     {OSSL_FUNC_KEYMGMT_GET_PARAMS,
-     (void (*)(void))vcprov_rsa_keymgmt_get_params},
+     (void (*)(void))dpdkprov_rsa_keymgmt_get_params},
     {OSSL_FUNC_KEYMGMT_GETTABLE_PARAMS,
-     (void (*)(void))vcprov_rsa_keymgmt_gettable_params},
-    {OSSL_FUNC_KEYMGMT_EXPORT, (void (*)(void))vcprov_rsa_keymgmt_export},
+     (void (*)(void))dpdkprov_rsa_keymgmt_gettable_params},
+    {OSSL_FUNC_KEYMGMT_EXPORT, (void (*)(void))dpdkprov_rsa_keymgmt_export},
     {OSSL_FUNC_KEYMGMT_EXPORT_TYPES,
-     (void (*)(void))vcprov_rsa_keymgmt_export_types},
-    {OSSL_FUNC_KEYMGMT_MATCH, (void (*)(void))vcprov_rsa_keymgmt_match},
+     (void (*)(void))dpdkprov_rsa_keymgmt_export_types},
+    {OSSL_FUNC_KEYMGMT_MATCH, (void (*)(void))dpdkprov_rsa_keymgmt_match},
     {0, NULL},
 };
 

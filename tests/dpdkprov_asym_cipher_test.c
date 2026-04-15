@@ -38,19 +38,19 @@ int main(int argc, char **argv) {
   assert(pubkey && "failed to duplicate public key object");
 
   // prepare plaintext
-  const unsigned char plaintext[] = "Hello vcprov Provider";
+  const unsigned char plaintext[] = "Hello dpdkprov Provider";
   printf("original plain text:\n");
   printf("%s\n", plaintext);
   size_t plaintext_len = sizeof(plaintext) - 1;
 
   // load provider
-  OSSL_PROVIDER *prov_vcprov = OSSL_PROVIDER_load(NULL, "vcprov");
-  assert(prov_vcprov && "failed to load prov_vcprov");
-  printf("loaded vcprov provider\n");
+  OSSL_PROVIDER *prov_dpdkprov = OSSL_PROVIDER_load(NULL, "dpdkprov");
+  assert(prov_dpdkprov && "failed to load prov_dpdkprov");
+  printf("loaded dpdkprov provider\n");
 
     // fetch cipher
     EVP_PKEY_CTX *enc_ctx =
-      EVP_PKEY_CTX_new_from_pkey(NULL, pubkey, "provider=vcprov");
+      EVP_PKEY_CTX_new_from_pkey(NULL, pubkey, "provider=dpdkprov");
   assert(enc_ctx && "failed to new encrytion context");
   ret = EVP_PKEY_encrypt_init(enc_ctx);
   assert(ret > 0 && "failed to init encrytion context");
@@ -73,7 +73,7 @@ int main(int argc, char **argv) {
 
   // create decrypt ctx
   EVP_PKEY_CTX *dec_ctx =
-      EVP_PKEY_CTX_new_from_pkey(NULL, privkey, "provider=vcprov");
+      EVP_PKEY_CTX_new_from_pkey(NULL, privkey, "provider=dpdkprov");
   assert(dec_ctx && "failed to create decypt context");
   ret = EVP_PKEY_decrypt_init(dec_ctx);
   assert(ret > 0 && "EVP_PKEY_decrypt_init failed");
@@ -105,6 +105,6 @@ int main(int argc, char **argv) {
   EVP_PKEY_CTX_free(dec_ctx);
   EVP_PKEY_free(pubkey);
   EVP_PKEY_free(privkey);
-  OSSL_PROVIDER_unload(prov_vcprov);
+  OSSL_PROVIDER_unload(prov_dpdkprov);
   return 0;
 }

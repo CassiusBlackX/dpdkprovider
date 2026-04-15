@@ -49,12 +49,12 @@ typedef struct {
   unsigned int prefix_idx;
   char prefix_name[32];
   char prefix_dir[128];
-} vcprov_runtime;
+} dpdkprov_runtime;
 
-static vcprov_runtime g_rt;
+static dpdkprov_runtime g_rt;
 static pthread_mutex_t g_rt_lock = PTHREAD_MUTEX_INITIALIZER;
 
-static int vcprov_pick_prefix(unsigned int *idx_out, char *name_buf,
+static int dpdkprov_pick_prefix(unsigned int *idx_out, char *name_buf,
                               size_t name_buf_len, char *dir_buf,
                               size_t dir_buf_len) {
   struct stat st;
@@ -74,7 +74,7 @@ static int vcprov_pick_prefix(unsigned int *idx_out, char *name_buf,
     char name[32];
     char dir_path[128];
 
-    snprintf(name, sizeof(name), "vcprov%02u", idx);
+    snprintf(name, sizeof(name), "dpdkprov%02u", idx);
     snprintf(dir_path, sizeof(dir_path), "/tmp/dpdk/%s", name);
 
     if (mkdir(dir_path, 0755) == 0) {
@@ -91,11 +91,11 @@ static int vcprov_pick_prefix(unsigned int *idx_out, char *name_buf,
     }
   }
 
-  log_error("no available vcprovXX prefix slot");
+  log_error("no available dpdkprovXX prefix slot");
   return 0;
 }
 
-static int vcprov_prepare_mempools(uint8_t cdev_id) {
+static int dpdkprov_prepare_mempools(uint8_t cdev_id) {
   size_t session_size;
 
   session_size = rte_cryptodev_sym_get_private_session_size(cdev_id);
@@ -134,7 +134,7 @@ static int vcprov_prepare_mempools(uint8_t cdev_id) {
   return 1;
 }
 
-bool vcprov_fe_protocol_engine_init(char *unused_socket_file_path) {
+bool dpdkprov_fe_protocol_engine_init(char *unused_socket_file_path) {
   uint8_t cdev_ids[VCPROV_MAX_CDEVS] = {0};
   unsigned int prefix_idx = 0;
   char prefix_name[32] = {0};
@@ -157,7 +157,7 @@ bool vcprov_fe_protocol_engine_init(char *unused_socket_file_path) {
     return true;
   }
 
-  if (!vcprov_pick_prefix(&prefix_idx, prefix_name, sizeof(prefix_name), prefix_dir,
+  if (!dpdkprov_pick_prefix(&prefix_idx, prefix_name, sizeof(prefix_name), prefix_dir,
                           sizeof(prefix_dir))) {
     pthread_mutex_unlock(&g_rt_lock);
     return false;
@@ -167,14 +167,14 @@ bool vcprov_fe_protocol_engine_init(char *unused_socket_file_path) {
            prefix_name);
   snprintf(lcore_str, sizeof(lcore_str), "%u", prefix_idx);
 
-  argv[argc++] = "vcprov";
+  argv[argc++] = "dpdkprov";
   argv[argc++] = "--vdev";
   argv[argc++] = "crypto_uadk";
   argv[argc++] = file_prefix_arg;
   argv[argc++] = "-l";
   argv[argc++] = lcore_str;
 
-  log_info("vcprov rte_eal_init with %s and lcore=%s", file_prefix_arg,
+  log_info("dpdkprov rte_eal_init with %s and lcore=%s", file_prefix_arg,
            lcore_str);
   eal_ret = rte_eal_init(argc, argv);
   if (eal_ret < 0) {
@@ -195,7 +195,7 @@ bool vcprov_fe_protocol_engine_init(char *unused_socket_file_path) {
   g_rt.cdev_id = cdev_ids[0];
   g_rt.qp_id = 0;
 
-  if (!vcprov_prepare_mempools(g_rt.cdev_id)) {
+  if (!dpdkprov_prepare_mempools(g_rt.cdev_id)) {
     pthread_mutex_unlock(&g_rt_lock);
     return false;
   }
@@ -229,14 +229,14 @@ bool vcprov_fe_protocol_engine_init(char *unused_socket_file_path) {
   g_rt.owner_pid = getpid();
   g_rt.initialized = 1;
 
-  log_info("vcprov runtime initialized with cdev=%u file-prefix=%s lcore=%u",
+  log_info("dpdkprov runtime initialized with cdev=%u file-prefix=%s lcore=%u",
            g_rt.cdev_id, g_rt.prefix_name, g_rt.prefix_idx);
 
   pthread_mutex_unlock(&g_rt_lock);
   return true;
 }
 
-void vcprov_fe_protocol_engine_cleanup(void) {
+void dpdkprov_fe_protocol_engine_cleanup(void) {
   pthread_mutex_lock(&g_rt_lock);
 
   if (g_rt.initialized) {
@@ -269,7 +269,7 @@ void vcprov_fe_protocol_engine_cleanup(void) {
   pthread_mutex_unlock(&g_rt_lock);
 }
 
-static struct rte_cryptodev_asym_session *vcprov_create_asym_session(
+static struct rte_cryptodev_asym_session *dpdkprov_create_asym_session(
     const rsa_session_data *sess_data) {
   struct rte_crypto_rsa_xform rsa_xform = {0};
   struct rte_crypto_asym_xform asym_xform = {0};
@@ -334,16 +334,16 @@ static struct rte_cryptodev_asym_session *vcprov_create_asym_session(
   return sess;
 }
 
-bool vcprov_fe_protocol_create_sess(rsa_session_data *ctx) {
+bool dpdkprov_fe_protocol_create_sess(rsa_session_data *ctx) {
   if (ctx == NULL || !g_rt.initialized) {
     return false;
   }
 
-  ctx->sess = vcprov_create_asym_session(ctx);
+  ctx->sess = dpdkprov_create_asym_session(ctx);
   return ctx->sess != NULL;
 }
 
-bool vcprov_fe_protocol_remove_sess(rsa_session_data *ctx) {
+bool dpdkprov_fe_protocol_remove_sess(rsa_session_data *ctx) {
   if (ctx == NULL || ctx->sess == NULL || !g_rt.initialized) {
     return false;
   }
@@ -353,7 +353,7 @@ bool vcprov_fe_protocol_remove_sess(rsa_session_data *ctx) {
   return true;
 }
 
-bool vcprov_fe_submit_op_sync(struct rte_crypto_op *op) {
+bool dpdkprov_fe_submit_op_sync(struct rte_crypto_op *op) {
   struct rte_crypto_op *deq_ops[1] = {0};
   uint16_t nb;
   uint32_t spins = 0;
@@ -395,23 +395,23 @@ bool vcprov_fe_submit_op_sync(struct rte_crypto_op *op) {
   return false;
 }
 
-bool vcprov_fe_wait_dequeue(struct rte_ring *ring, void **obj) {
+bool dpdkprov_fe_wait_dequeue(struct rte_ring *ring, void **obj) {
   (void)ring;
   (void)obj;
   return false;
 }
 
-bool vcprov_fe_wait_dequeue_op(struct rte_ring *ring,
+bool dpdkprov_fe_wait_dequeue_op(struct rte_ring *ring,
                                struct rte_crypto_op *expected,
                                struct rte_crypto_op **obj) {
   (void)ring;
   if (obj != NULL) {
     *obj = expected;
   }
-  return vcprov_fe_submit_op_sync(expected);
+  return dpdkprov_fe_submit_op_sync(expected);
 }
 
-bool vcprov_fe_wait_dequeue_request(struct rte_ring *ring, void **obj,
+bool dpdkprov_fe_wait_dequeue_request(struct rte_ring *ring, void **obj,
                                     uint64_t request_id) {
   (void)ring;
   (void)obj;

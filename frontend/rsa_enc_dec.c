@@ -29,8 +29,8 @@
 #define VCPROV_RSA_ENC_DEC_PROPQUERY_SIZE 256 /* property query strings */
 #define VCPROV_TLS_PREMASTER_LEN 48
 
-static int vcprov_rsa_tls_extract_premaster(
-    const vcprov_rsa_enc_dec_ctx *ctx, const unsigned char *decrypted,
+static int dpdkprov_rsa_tls_extract_premaster(
+    const dpdkprov_rsa_enc_dec_ctx *ctx, const unsigned char *decrypted,
     size_t decrypted_len, unsigned char *premaster) {
   int valid = 0;
   unsigned int expected =
@@ -118,7 +118,7 @@ static int vcprov_rsa_tls_extract_premaster(
   return 1;
 }
 
-static OSSL_ITEM vcprov_padding_item[] = {
+static OSSL_ITEM dpdkprov_padding_item[] = {
     {RSA_PKCS1_PADDING, OSSL_PKEY_RSA_PAD_MODE_PKCSV15},
     {RSA_PKCS1_WITH_TLS_PADDING, OSSL_PKEY_RSA_PAD_MODE_PKCSV15},
     {RSA_NO_PADDING, OSSL_PKEY_RSA_PAD_MODE_NONE},
@@ -128,22 +128,22 @@ static OSSL_ITEM vcprov_padding_item[] = {
     {RSA_X931_PADDING, OSSL_PKEY_RSA_PAD_MODE_X931},
     {0, NULL}};
 
-static OSSL_FUNC_asym_cipher_newctx_fn vcprov_rsa_enc_dec_newctx;
-static OSSL_FUNC_asym_cipher_freectx_fn vcprov_rsa_enc_dec_freectx;
+static OSSL_FUNC_asym_cipher_newctx_fn dpdkprov_rsa_enc_dec_newctx;
+static OSSL_FUNC_asym_cipher_freectx_fn dpdkprov_rsa_enc_dec_freectx;
 static OSSL_FUNC_asym_cipher_get_ctx_params_fn
-    vcprov_rsa_enc_dec_get_ctx_params;
+    dpdkprov_rsa_enc_dec_get_ctx_params;
 static OSSL_FUNC_asym_cipher_gettable_ctx_params_fn
-    vcprov_rsa_enc_dec_gettable_ctx_params;
+    dpdkprov_rsa_enc_dec_gettable_ctx_params;
 static OSSL_FUNC_asym_cipher_set_ctx_params_fn
-    vcprov_rsa_enc_dec_set_ctx_params;
+    dpdkprov_rsa_enc_dec_set_ctx_params;
 static OSSL_FUNC_asym_cipher_settable_ctx_params_fn
-    vcprov_rsa_enc_dec_settable_ctx_params;
-static OSSL_FUNC_asym_cipher_encrypt_init_fn vcprov_rsa_einit;
-static OSSL_FUNC_asym_cipher_decrypt_init_fn vcprov_rsa_dinit;
-static OSSL_FUNC_asym_cipher_encrypt_fn vcprov_rsa_encrypt;
-static OSSL_FUNC_asym_cipher_decrypt_fn vcprov_rsa_decrypt;
+    dpdkprov_rsa_enc_dec_settable_ctx_params;
+static OSSL_FUNC_asym_cipher_encrypt_init_fn dpdkprov_rsa_einit;
+static OSSL_FUNC_asym_cipher_decrypt_init_fn dpdkprov_rsa_dinit;
+static OSSL_FUNC_asym_cipher_encrypt_fn dpdkprov_rsa_encrypt;
+static OSSL_FUNC_asym_cipher_decrypt_fn dpdkprov_rsa_decrypt;
 
-static enum rte_crypto_auth_algorithm vcprov_rsa_auth_alg_from_md(
+static enum rte_crypto_auth_algorithm dpdkprov_rsa_auth_alg_from_md(
     const EVP_MD *md) {
   int mdnid;
   if (md == NULL)
@@ -167,7 +167,7 @@ static enum rte_crypto_auth_algorithm vcprov_rsa_auth_alg_from_md(
   }
 }
 
-static int vcprov_rsa_encdec_prepare_sess_cfg(vcprov_rsa_enc_dec_ctx *ctx) {
+static int dpdkprov_rsa_encdec_prepare_sess_cfg(dpdkprov_rsa_enc_dec_ctx *ctx) {
   switch (ctx->pad_mode) {
   case RSA_PKCS1_WITH_TLS_PADDING:
     /*
@@ -194,11 +194,11 @@ static int vcprov_rsa_encdec_prepare_sess_cfg(vcprov_rsa_enc_dec_ctx *ctx) {
     return 1;
   case RSA_PKCS1_OAEP_PADDING:
     ctx->session_data.pad_type = RTE_CRYPTO_RSA_PADDING_OAEP;
-    ctx->session_data.hash_alg = vcprov_rsa_auth_alg_from_md(ctx->oaep_md);
+    ctx->session_data.hash_alg = dpdkprov_rsa_auth_alg_from_md(ctx->oaep_md);
     if (ctx->session_data.hash_alg == RTE_CRYPTO_AUTH_NULL)
       return 0;
     ctx->session_data.mgf1_hash_alg =
-        vcprov_rsa_auth_alg_from_md(ctx->mgf1_md != NULL ? ctx->mgf1_md
+        dpdkprov_rsa_auth_alg_from_md(ctx->mgf1_md != NULL ? ctx->mgf1_md
                                                            : ctx->oaep_md);
     if (ctx->session_data.mgf1_hash_alg == RTE_CRYPTO_AUTH_NULL)
       ctx->session_data.mgf1_hash_alg = ctx->session_data.hash_alg;
@@ -209,50 +209,50 @@ static int vcprov_rsa_encdec_prepare_sess_cfg(vcprov_rsa_enc_dec_ctx *ctx) {
   }
 }
 
-static void *vcprov_rsa_enc_dec_newctx(void *provctx) {
-  vcprov_rsa_enc_dec_ctx *ctx = OPENSSL_zalloc(sizeof(*ctx));
+static void *dpdkprov_rsa_enc_dec_newctx(void *provctx) {
+  dpdkprov_rsa_enc_dec_ctx *ctx = OPENSSL_zalloc(sizeof(*ctx));
   if (!ctx) {
-    log_error("failed to alloc vcprov_rsa_enc_dec_ctx");
+    log_error("failed to alloc dpdkprov_rsa_enc_dec_ctx");
     return NULL;
   }
   ctx->libctx = prov_libctx_of(provctx);
   return ctx;
 }
 
-static void vcprov_rsa_enc_dec_freectx(void *cctx) {
-  vcprov_rsa_enc_dec_ctx *ctx = (vcprov_rsa_enc_dec_ctx *)cctx;
+static void dpdkprov_rsa_enc_dec_freectx(void *cctx) {
+  dpdkprov_rsa_enc_dec_ctx *ctx = (dpdkprov_rsa_enc_dec_ctx *)cctx;
   if (!ctx) return;
   if (ctx->ctx_status_session_created) {
-    if (!vcprov_fe_protocol_remove_sess(&ctx->session_data)) {
+    if (!dpdkprov_fe_protocol_remove_sess(&ctx->session_data)) {
       log_warn("failed to remove rsa enc/dec session");
     }
     ctx->ctx_status_session_created = 0;
     ctx->session_data.sess = NULL;
   }
-  vcprov_rsa_free(ctx->rsa);
+  dpdkprov_rsa_free(ctx->rsa);
   EVP_MD_free(ctx->mgf1_md);
   EVP_MD_free(ctx->oaep_md);
   OPENSSL_free(ctx->oaep_label);
   OPENSSL_clear_free(ctx, sizeof(*ctx));
 }
 
-static int vcprov_rsa_init(void *vctx, void *vrsa, const OSSL_PARAM params[],
+static int dpdkprov_rsa_init(void *vctx, void *vrsa, const OSSL_PARAM params[],
                             int operation) {
-  vcprov_rsa_enc_dec_ctx *ctx = (vcprov_rsa_enc_dec_ctx *)vctx;
+  dpdkprov_rsa_enc_dec_ctx *ctx = (dpdkprov_rsa_enc_dec_ctx *)vctx;
   if (!ctx) {
     log_error("rsa_init: vctx is NULL");
     return 0;
   }
   
-  if (!vcprov_rsa_up_ref(vrsa)) {
+  if (!dpdkprov_rsa_up_ref(vrsa)) {
     log_error("failed to up ref for VCPROV_RSA");
     return 0;
   }
 
   ctx->rsa = vrsa;
-  if (vcprov_rsa_bits(ctx->rsa) != 2048) {
-    log_error("vcprov only supports rsa2048, got bits=%d",
-              vcprov_rsa_bits(ctx->rsa));
+  if (dpdkprov_rsa_bits(ctx->rsa) != 2048) {
+    log_error("dpdkprov only supports rsa2048, got bits=%d",
+              dpdkprov_rsa_bits(ctx->rsa));
     return 0;
   }
   ctx->operation = operation;
@@ -260,7 +260,7 @@ static int vcprov_rsa_init(void *vctx, void *vrsa, const OSSL_PARAM params[],
   ctx->ctx_status_session_created = 0;
   ctx->session_data.sess = NULL;
 
-  switch (vcprov_rsa_test_flags(ctx->rsa, RSA_FLAG_TYPE_MASK)) {
+  switch (dpdkprov_rsa_test_flags(ctx->rsa, RSA_FLAG_TYPE_MASK)) {
     case RSA_FLAG_TYPE_RSA:
       ctx->pad_mode = RSA_PKCS1_PADDING;
       break;
@@ -269,21 +269,21 @@ static int vcprov_rsa_init(void *vctx, void *vrsa, const OSSL_PARAM params[],
       return 0;
   }
 
-  return vcprov_rsa_enc_dec_set_ctx_params(ctx, params);
+  return dpdkprov_rsa_enc_dec_set_ctx_params(ctx, params);
 }
 
-static int vcprov_rsa_einit(void *ctx, void *rsa, const OSSL_PARAM params[]) {
+static int dpdkprov_rsa_einit(void *ctx, void *rsa, const OSSL_PARAM params[]) {
   log_trace("%s", __func__);
-  return vcprov_rsa_init(ctx, rsa, params, EVP_PKEY_OP_ENCRYPT);
+  return dpdkprov_rsa_init(ctx, rsa, params, EVP_PKEY_OP_ENCRYPT);
 }
 
-static int vcprov_rsa_dinit(void *ctx, void *rsa, const OSSL_PARAM params[]) {
+static int dpdkprov_rsa_dinit(void *ctx, void *rsa, const OSSL_PARAM params[]) {
   log_trace("%s", __func__);
-  return vcprov_rsa_init(ctx, rsa, params, EVP_PKEY_OP_DECRYPT);
+  return dpdkprov_rsa_init(ctx, rsa, params, EVP_PKEY_OP_DECRYPT);
 }
-static int vcprov_rsa_enc_dec_set_ctx_params(void *vctx,
+static int dpdkprov_rsa_enc_dec_set_ctx_params(void *vctx,
                                               const OSSL_PARAM params[]) {
-  vcprov_rsa_enc_dec_ctx *ctx = (vcprov_rsa_enc_dec_ctx *)vctx;
+  dpdkprov_rsa_enc_dec_ctx *ctx = (dpdkprov_rsa_enc_dec_ctx *)vctx;
   if (!ctx) {
     log_error("rsa_enc_dec_set_ctx_params, null ptr ctx");
     return 0;
@@ -340,9 +340,9 @@ static int vcprov_rsa_enc_dec_set_ctx_params(void *vctx,
         log_error("p->data is NULL");
         return 0;
       }
-      for (int i = 0; vcprov_padding_item[i].id != 0; i++) {
-        if (strcmp(p->data, vcprov_padding_item[i].ptr) == 0) {
-          pad_mode = vcprov_padding_item[i].id;
+      for (int i = 0; dpdkprov_padding_item[i].id != 0; i++) {
+        if (strcmp(p->data, dpdkprov_padding_item[i].ptr) == 0) {
+          pad_mode = dpdkprov_padding_item[i].id;
           break;
         }
       }
@@ -444,7 +444,7 @@ static int vcprov_rsa_enc_dec_set_ctx_params(void *vctx,
   return 1;
 }
 
-static const OSSL_PARAM vcprov_rsa_enc_dec_known_settable_ctx_params[] = {
+static const OSSL_PARAM dpdkprov_rsa_enc_dec_known_settable_ctx_params[] = {
     OSSL_PARAM_utf8_string(OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST, NULL, 0),
     OSSL_PARAM_utf8_string(OSSL_ASYM_CIPHER_PARAM_PAD_MODE, NULL, 0),
     OSSL_PARAM_utf8_string(OSSL_ASYM_CIPHER_PARAM_MGF1_DIGEST, NULL, 0),
@@ -455,13 +455,13 @@ static const OSSL_PARAM vcprov_rsa_enc_dec_known_settable_ctx_params[] = {
     OSSL_PARAM_END};
 
 static const OSSL_PARAM *
-vcprov_rsa_enc_dec_settable_ctx_params(ossl_unused void *cctx,
+dpdkprov_rsa_enc_dec_settable_ctx_params(ossl_unused void *cctx,
                                         ossl_unused void *provctx) {
-  return vcprov_rsa_enc_dec_known_settable_ctx_params;
+  return dpdkprov_rsa_enc_dec_known_settable_ctx_params;
 }
 
-static int vcprov_rsa_enc_dec_get_ctx_params(void *cctx, OSSL_PARAM params[]) {
-  vcprov_rsa_enc_dec_ctx *ctx = (vcprov_rsa_enc_dec_ctx *)cctx;
+static int dpdkprov_rsa_enc_dec_get_ctx_params(void *cctx, OSSL_PARAM params[]) {
+  dpdkprov_rsa_enc_dec_ctx *ctx = (dpdkprov_rsa_enc_dec_ctx *)cctx;
   if (!ctx) {
     log_error("NULL ptr ctx");
     return 0;
@@ -479,9 +479,9 @@ static int vcprov_rsa_enc_dec_get_ctx_params(void *cctx, OSSL_PARAM params[]) {
       break;
     case OSSL_PARAM_UTF8_STRING: {
       char *word = NULL;
-      for (int i = 0; vcprov_padding_item[i].id != 0; i++) {
-        if (ctx->pad_mode == (int)vcprov_padding_item[i].id) {
-          word = vcprov_padding_item[i].ptr;
+      for (int i = 0; dpdkprov_padding_item[i].id != 0; i++) {
+        if (ctx->pad_mode == (int)dpdkprov_padding_item[i].id) {
+          word = dpdkprov_padding_item[i].ptr;
           break;
         }
       }
@@ -538,7 +538,7 @@ static int vcprov_rsa_enc_dec_get_ctx_params(void *cctx, OSSL_PARAM params[]) {
   return 1;
 }
 
-static const OSSL_PARAM vcprov_rsa_enc_dec_known_gettable_ctx_params[] = {
+static const OSSL_PARAM dpdkprov_rsa_enc_dec_known_gettable_ctx_params[] = {
     OSSL_PARAM_utf8_string(OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST, NULL, 0),
     OSSL_PARAM_utf8_string(OSSL_ASYM_CIPHER_PARAM_PAD_MODE, NULL, 0),
     OSSL_PARAM_utf8_string(OSSL_ASYM_CIPHER_PARAM_MGF1_DIGEST, NULL, 0),
@@ -549,17 +549,17 @@ static const OSSL_PARAM vcprov_rsa_enc_dec_known_gettable_ctx_params[] = {
     OSSL_PARAM_END};
 
 static const OSSL_PARAM *
-vcprov_rsa_enc_dec_gettable_ctx_params(ossl_unused void *cctx,
+dpdkprov_rsa_enc_dec_gettable_ctx_params(ossl_unused void *cctx,
                                         ossl_unused void *provctx) {
-  return vcprov_rsa_enc_dec_known_gettable_ctx_params;
+  return dpdkprov_rsa_enc_dec_known_gettable_ctx_params;
 }
 
-static int vcprov_rsa_encrypt(void *cctx, unsigned char *out, size_t *outlen,
+static int dpdkprov_rsa_encrypt(void *cctx, unsigned char *out, size_t *outlen,
                                size_t outsize, const unsigned char *in,
                                size_t inlen) {
-  log_trace("enter vcprov_rsa_encrypt");
+  log_trace("enter dpdkprov_rsa_encrypt");
   int ret = 0;
-  vcprov_rsa_enc_dec_ctx *ctx = (vcprov_rsa_enc_dec_ctx *)cctx;
+  dpdkprov_rsa_enc_dec_ctx *ctx = (dpdkprov_rsa_enc_dec_ctx *)cctx;
 
   // 1. status check
   if (!ctx || !out || !in || !outlen) {
@@ -574,15 +574,15 @@ static int vcprov_rsa_encrypt(void *cctx, unsigned char *out, size_t *outlen,
       log_error("failed to convert into rsa_key_data");
       return 0;
     }
-    if (!vcprov_rsa_encdec_prepare_sess_cfg(ctx)) {
+    if (!dpdkprov_rsa_encdec_prepare_sess_cfg(ctx)) {
       log_error("failed to prepare rsa enc session config");
       return 0;
     }
-    if (!vcprov_fe_protocol_create_sess(&(ctx->session_data))) {
+    if (!dpdkprov_fe_protocol_create_sess(&(ctx->session_data))) {
       log_error("failed to create session in frontend");
       return 0;
     }
-    log_trace("vcprov_fe_protocol_create_sess success");
+    log_trace("dpdkprov_fe_protocol_create_sess success");
     ctx->ctx_status_session_created = 1;
   }
 
@@ -630,7 +630,7 @@ static int vcprov_rsa_encrypt(void *cctx, unsigned char *out, size_t *outlen,
   op->asym->rsa.cipher.length = RSA_MAX_KEY_SIZE_BYTES;
 
   // 6. submit to cryptodev directly
-  if (!vcprov_fe_submit_op_sync(op)) {
+  if (!dpdkprov_fe_submit_op_sync(op)) {
     log_error("failed to submit crypto op to cryptodev");
     goto cleanup;
   }
@@ -665,13 +665,13 @@ cleanup:
   return ret;
 }
 
-static int vcprov_rsa_decrypt(void *cctx, unsigned char *out, size_t *outlen,
+static int dpdkprov_rsa_decrypt(void *cctx, unsigned char *out, size_t *outlen,
                                size_t outsize, const unsigned char *in,
                                size_t inlen) {
-  log_trace("enter vcprov_rsa_decrypt");
+  log_trace("enter dpdkprov_rsa_decrypt");
   int ret = 0;
-  log_trace("entering vcprov_rsa_encrypt");
-  vcprov_rsa_enc_dec_ctx *ctx = (vcprov_rsa_enc_dec_ctx *)cctx;
+  log_trace("entering dpdkprov_rsa_encrypt");
+  dpdkprov_rsa_enc_dec_ctx *ctx = (dpdkprov_rsa_enc_dec_ctx *)cctx;
 
   // 1. status check
   if (!ctx || !out || !in || !outlen) {
@@ -685,15 +685,15 @@ static int vcprov_rsa_decrypt(void *cctx, unsigned char *out, size_t *outlen,
       log_error("failed to convert to rsa_key_data");
       return 0;
     }
-    if (!vcprov_rsa_encdec_prepare_sess_cfg(ctx)) {
+    if (!dpdkprov_rsa_encdec_prepare_sess_cfg(ctx)) {
       log_error("failed to prepare rsa dec session config");
       return 0;
     }
-    if (!vcprov_fe_protocol_create_sess(&(ctx->session_data))) {
+    if (!dpdkprov_fe_protocol_create_sess(&(ctx->session_data))) {
       log_error("failed to create session in frontend");
       return 0;
     }
-    log_trace("vcprov_fe_protocol_create_sess success");
+    log_trace("dpdkprov_fe_protocol_create_sess success");
     ctx->ctx_status_session_created = 1;
   }
 
@@ -740,7 +740,7 @@ static int vcprov_rsa_decrypt(void *cctx, unsigned char *out, size_t *outlen,
   op->asym->rsa.message.length = RSA_MAX_KEY_SIZE_BYTES;
 
   // 6. submit to cryptodev directly
-  if (!vcprov_fe_submit_op_sync(op)) {
+  if (!dpdkprov_fe_submit_op_sync(op)) {
     log_error("failed to submit crypto op to cryptodev");
     goto cleanup;
   }
@@ -764,7 +764,7 @@ static int vcprov_rsa_decrypt(void *cctx, unsigned char *out, size_t *outlen,
                 VCPROV_TLS_PREMASTER_LEN);
       goto cleanup;
     }
-    if (!vcprov_rsa_tls_extract_premaster(ctx, result_ptr, *outlen, out)) {
+    if (!dpdkprov_rsa_tls_extract_premaster(ctx, result_ptr, *outlen, out)) {
       log_error("failed to extract TLS premaster secret");
       goto cleanup;
     }
@@ -792,21 +792,21 @@ cleanup:
   return ret;
 }
 
-const OSSL_DISPATCH vcprov_rsa2048_enc_dec_functions[] = {
-    {OSSL_FUNC_ASYM_CIPHER_NEWCTX, (void (*)(void))vcprov_rsa_enc_dec_newctx},
+const OSSL_DISPATCH dpdkprov_rsa2048_enc_dec_functions[] = {
+    {OSSL_FUNC_ASYM_CIPHER_NEWCTX, (void (*)(void))dpdkprov_rsa_enc_dec_newctx},
     {OSSL_FUNC_ASYM_CIPHER_FREECTX,
-     (void (*)(void))vcprov_rsa_enc_dec_freectx},
-    {OSSL_FUNC_ASYM_CIPHER_ENCRYPT_INIT, (void (*)(void))vcprov_rsa_einit},
-    {OSSL_FUNC_ASYM_CIPHER_DECRYPT_INIT, (void (*)(void))vcprov_rsa_dinit},
-    {OSSL_FUNC_ASYM_CIPHER_ENCRYPT, (void (*)(void))vcprov_rsa_encrypt},
-    {OSSL_FUNC_ASYM_CIPHER_DECRYPT, (void (*)(void))vcprov_rsa_decrypt},
+     (void (*)(void))dpdkprov_rsa_enc_dec_freectx},
+    {OSSL_FUNC_ASYM_CIPHER_ENCRYPT_INIT, (void (*)(void))dpdkprov_rsa_einit},
+    {OSSL_FUNC_ASYM_CIPHER_DECRYPT_INIT, (void (*)(void))dpdkprov_rsa_dinit},
+    {OSSL_FUNC_ASYM_CIPHER_ENCRYPT, (void (*)(void))dpdkprov_rsa_encrypt},
+    {OSSL_FUNC_ASYM_CIPHER_DECRYPT, (void (*)(void))dpdkprov_rsa_decrypt},
     {OSSL_FUNC_ASYM_CIPHER_GET_CTX_PARAMS,
-     (void (*)(void))vcprov_rsa_enc_dec_get_ctx_params},
+     (void (*)(void))dpdkprov_rsa_enc_dec_get_ctx_params},
     {OSSL_FUNC_ASYM_CIPHER_SET_CTX_PARAMS,
-     (void (*)(void))vcprov_rsa_enc_dec_set_ctx_params},
+     (void (*)(void))dpdkprov_rsa_enc_dec_set_ctx_params},
     {OSSL_FUNC_ASYM_CIPHER_GETTABLE_CTX_PARAMS,
-     (void (*)(void))vcprov_rsa_enc_dec_gettable_ctx_params},
+     (void (*)(void))dpdkprov_rsa_enc_dec_gettable_ctx_params},
     {OSSL_FUNC_ASYM_CIPHER_SETTABLE_CTX_PARAMS,
-     (void (*)(void))vcprov_rsa_enc_dec_settable_ctx_params},
+     (void (*)(void))dpdkprov_rsa_enc_dec_settable_ctx_params},
     {0, NULL},
 };

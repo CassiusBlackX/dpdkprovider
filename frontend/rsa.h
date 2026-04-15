@@ -27,7 +27,7 @@ typedef struct {
 
 extern const VCPROV_RSA_PSS_PARAMS_30 default_RSASSA_PSS_params;
 
-typedef struct vcprov_rsa_gen_ctx {
+typedef struct dpdkprov_rsa_gen_ctx {
   OSSL_LIB_CTX *libctx;
   const char *propq;
 
@@ -125,7 +125,7 @@ typedef struct {
   unsigned int ctx_status_session_created : 1;
 
   rsa_session_data session_data;
-} vcprov_rsa_enc_dec_ctx;
+} dpdkprov_rsa_enc_dec_ctx;
 
 typedef struct {
   OSSL_LIB_CTX *libctx;
@@ -180,22 +180,22 @@ typedef struct {
   unsigned int ctx_status_session_created : 1;
 
   rsa_session_data session_data;
-} vcprov_rsa_sign_ctx;
+} dpdkprov_rsa_sign_ctx;
 
-int vcprov_rsa_bits(const VCPROV_RSA *r);
-int vcprov_rsa_size(const VCPROV_RSA *r);
-int vcprov_rsa_up_ref(VCPROV_RSA *r);
-void vcprov_rsa_free(VCPROV_RSA *r);
-int vcprov_rsa_test_flags(const VCPROV_RSA *r, int flags);
-void vcprov_rsa_clear_flags(VCPROV_RSA *r, int flags);
-void vcprov_rsa_set_flags(VCPROV_RSA *r, int flags);
-const BIGNUM *vcprov_rsa_get0_n(const VCPROV_RSA *r);
-const BIGNUM *vcprov_rsa_get0_e(const VCPROV_RSA *r);
-const BIGNUM *vcprov_rsa_get0_d(const VCPROV_RSA *r);
-int vcprov_rsa_set0_factors(VCPROV_RSA *r, BIGNUM *p, BIGNUM *q);
-int vcprov_rsa_set0_crt_params(VCPROV_RSA *r, BIGNUM *dmp1, BIGNUM *dmq1,
+int dpdkprov_rsa_bits(const VCPROV_RSA *r);
+int dpdkprov_rsa_size(const VCPROV_RSA *r);
+int dpdkprov_rsa_up_ref(VCPROV_RSA *r);
+void dpdkprov_rsa_free(VCPROV_RSA *r);
+int dpdkprov_rsa_test_flags(const VCPROV_RSA *r, int flags);
+void dpdkprov_rsa_clear_flags(VCPROV_RSA *r, int flags);
+void dpdkprov_rsa_set_flags(VCPROV_RSA *r, int flags);
+const BIGNUM *dpdkprov_rsa_get0_n(const VCPROV_RSA *r);
+const BIGNUM *dpdkprov_rsa_get0_e(const VCPROV_RSA *r);
+const BIGNUM *dpdkprov_rsa_get0_d(const VCPROV_RSA *r);
+int dpdkprov_rsa_set0_factors(VCPROV_RSA *r, BIGNUM *p, BIGNUM *q);
+int dpdkprov_rsa_set0_crt_params(VCPROV_RSA *r, BIGNUM *dmp1, BIGNUM *dmq1,
                                 BIGNUM *iqmp);
-int vcprov_rsa_set0_key(VCPROV_RSA *r, BIGNUM *n, BIGNUM *e, BIGNUM *d);
+int dpdkprov_rsa_set0_key(VCPROV_RSA *r, BIGNUM *n, BIGNUM *e, BIGNUM *d);
 bool VC_RSA_to_rsa_data(const VCPROV_RSA *r, rsa_key_data* data);
 
 #endif // VCPROV_GUEST_FE_RSA_ENC_DEC_H

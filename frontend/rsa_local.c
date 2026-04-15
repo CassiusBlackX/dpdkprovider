@@ -28,17 +28,17 @@ static bool vc_bn_to_bin(const BIGNUM *bn, uint8_t *dst, size_t *dst_len) {
   return true;
 }
 
-int vcprov_rsa_bits(const VCPROV_RSA *r) { return BN_num_bits(r->n); }
+int dpdkprov_rsa_bits(const VCPROV_RSA *r) { return BN_num_bits(r->n); }
 
-int vcprov_rsa_size(const VCPROV_RSA *r) { return BN_num_bytes(r->n); }
+int dpdkprov_rsa_size(const VCPROV_RSA *r) { return BN_num_bytes(r->n); }
 
-int vcprov_rsa_up_ref(VCPROV_RSA *r) {
+int dpdkprov_rsa_up_ref(VCPROV_RSA *r) {
   log_debug("%s", __func__);
   int i = 0;
   /* A refcount less than 2 indicates an unexpected state where the object
    * may not have been properly initialized or referenced. This check
    * ensures that the object is in a valid state before proceeding. */
-  if (vcprov_up_ref(&r->referecens, &i) <= 0) {
+  if (dpdkprov_up_ref(&r->referecens, &i) <= 0) {
     log_error("failed to up refcnt");
     return 0;
   }
@@ -50,13 +50,13 @@ int vcprov_rsa_up_ref(VCPROV_RSA *r) {
   return i > 1 ? 1 : 0;
 }
 
-void vcprov_rsa_free(VCPROV_RSA *r) {
+void dpdkprov_rsa_free(VCPROV_RSA *r) {
   log_debug("%s", __func__);
   int i;
   if (r == NULL)
     return;
 
-  vcprov_down_ref(&r->referecens, &i);
+  dpdkprov_down_ref(&r->referecens, &i);
   if (i > 0)
     return;
   if (i < 0) {
@@ -76,21 +76,21 @@ void vcprov_rsa_free(VCPROV_RSA *r) {
   OPENSSL_free(r);
 }
 
-int vcprov_rsa_test_flags(const VCPROV_RSA *r, int flags) {
+int dpdkprov_rsa_test_flags(const VCPROV_RSA *r, int flags) {
   return r->flags & flags;
 }
 
-void vcprov_rsa_clear_flags(VCPROV_RSA *r, int flags) { r->flags &= ~flags; }
+void dpdkprov_rsa_clear_flags(VCPROV_RSA *r, int flags) { r->flags &= ~flags; }
 
-void vcprov_rsa_set_flags(VCPROV_RSA *r, int flags) { r->flags |= flags; }
+void dpdkprov_rsa_set_flags(VCPROV_RSA *r, int flags) { r->flags |= flags; }
 
-const BIGNUM *vcprov_rsa_get0_n(const VCPROV_RSA *r) { return r->n; }
+const BIGNUM *dpdkprov_rsa_get0_n(const VCPROV_RSA *r) { return r->n; }
 
-const BIGNUM *vcprov_rsa_get0_e(const VCPROV_RSA *r) { return r->e; }
+const BIGNUM *dpdkprov_rsa_get0_e(const VCPROV_RSA *r) { return r->e; }
 
-const BIGNUM *vcprov_rsa_get0_d(const VCPROV_RSA *r) { return r->d; }
+const BIGNUM *dpdkprov_rsa_get0_d(const VCPROV_RSA *r) { return r->d; }
 
-int vcprov_rsa_set0_factors(VCPROV_RSA *r, BIGNUM *p, BIGNUM *q) {
+int dpdkprov_rsa_set0_factors(VCPROV_RSA *r, BIGNUM *p, BIGNUM *q) {
   log_debug("%s", __func__);
   /* If the fields p and q in r are NULL, the corresponding input
    * parameters MUST be non-NULL.
@@ -113,7 +113,7 @@ int vcprov_rsa_set0_factors(VCPROV_RSA *r, BIGNUM *p, BIGNUM *q) {
   return 1;
 }
 
-int vcprov_rsa_set0_crt_params(VCPROV_RSA *r, BIGNUM *dmp1, BIGNUM *dmq1,
+int dpdkprov_rsa_set0_crt_params(VCPROV_RSA *r, BIGNUM *dmp1, BIGNUM *dmq1,
                                 BIGNUM *iqmp) {
   log_debug("%s", __func__);
   /* If the fields dmp1, dmq1 and iqmp in r are NULL, the corresponding input
@@ -143,7 +143,7 @@ int vcprov_rsa_set0_crt_params(VCPROV_RSA *r, BIGNUM *dmp1, BIGNUM *dmq1,
   return 1;
 }
 
-int vcprov_rsa_set0_key(VCPROV_RSA *r, BIGNUM *n, BIGNUM *e, BIGNUM *d) {
+int dpdkprov_rsa_set0_key(VCPROV_RSA *r, BIGNUM *n, BIGNUM *e, BIGNUM *d) {
   log_debug("%s", __func__);
   /* If the fields n and e in r are NULL, the corresponding input
    * parameters MUST be non-NULL for n and e.  d may be

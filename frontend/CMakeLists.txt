@@ -1,4 +1,4 @@
-add_library(vcprov SHARED
+add_library(dpdkprov SHARED
   provider.c
   protocol.c
   rsa_local.c
@@ -8,11 +8,11 @@ add_library(vcprov SHARED
   rsa_sign.c
 )
 
-target_include_directories(vcprov PRIVATE
+target_include_directories(dpdkprov PRIVATE
   ${DPDK_INCLUDE_DIRS}
 )
 
-target_link_libraries(vcprov PRIVATE
+target_link_libraries(dpdkprov PRIVATE
   pthread
   ${DPDK_LIBRARIES}
   common
@@ -21,16 +21,16 @@ target_link_libraries(vcprov PRIVATE
   OpenSSL::Crypto
 )
 
-target_compile_options(vcprov PRIVATE ${DPDK_CFLAGS_OTHER})
+target_compile_options(dpdkprov PRIVATE ${DPDK_CFLAGS_OTHER})
 
 if(DPDK_LIBRARY_DIRS)
-  set_target_properties(vcprov PROPERTIES
+  set_target_properties(dpdkprov PROPERTIES
     BUILD_RPATH "${DPDK_LIBRARY_DIRS}"
     INSTALL_RPATH "${DPDK_LIBRARY_DIRS}"
   )
 endif()
 
-set_target_properties(vcprov PROPERTIES
+set_target_properties(dpdkprov PROPERTIES
   PREFIX ""
-  OUTPUT_NAME "vcprov"
+  OUTPUT_NAME "dpdkprov"
 )

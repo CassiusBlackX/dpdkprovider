@@ -6,14 +6,14 @@ alg_section = evp_properties
 
 [provider_sect]
 default = default_sect
-vcprov = vcprov_sect
+dpdkprov = dpdkprov_sect
 
-[vcprov_sect]
+[dpdkprov_sect]
 activate = 1
-module = vcprov.so
+module = dpdkprov.so
 
 [default_sect]
 activate = 1
 
 [evp_properties]
-default_properties = ?provider=vcprov
+default_properties = ?provider=dpdkprov

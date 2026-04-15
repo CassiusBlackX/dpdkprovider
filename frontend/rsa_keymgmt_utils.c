@@ -19,21 +19,21 @@
 #include "rsa.h"
 #include "rsa_keymgmt_utils.h"
 
-static const char *vcprov_rsa_mp_factor_names[] = {
+static const char *dpdkprov_rsa_mp_factor_names[] = {
     OSSL_PKEY_PARAM_RSA_FACTOR1, OSSL_PKEY_PARAM_RSA_FACTOR2, NULL};
 
-static const char *vcprov_rsa_mp_exp_names[] = {
+static const char *dpdkprov_rsa_mp_exp_names[] = {
     OSSL_PKEY_PARAM_RSA_EXPONENT1,
     OSSL_PKEY_PARAM_RSA_EXPONENT2,
     NULL,
 };
 
-static const char *vcprov_rsa_mp_coeff_names[] = {
+static const char *dpdkprov_rsa_mp_coeff_names[] = {
     OSSL_PKEY_PARAM_RSA_COEFFICIENT1,
     NULL,
 };
 
-static const OSSL_ITEM vcprov_oaeppss_name_nid_map[] = {
+static const OSSL_ITEM dpdkprov_oaeppss_name_nid_map[] = {
     {NID_sha1, OSSL_DIGEST_NAME_SHA1},
     {NID_sha224, OSSL_DIGEST_NAME_SHA2_224},
     {NID_sha256, OSSL_DIGEST_NAME_SHA2_256},
@@ -43,7 +43,7 @@ static const OSSL_ITEM vcprov_oaeppss_name_nid_map[] = {
     {NID_sha512_256, OSSL_DIGEST_NAME_SHA2_512_256},
 };
 
-static int vcprov_rsa_pss_params_30_set_defaults(
+static int dpdkprov_rsa_pss_params_30_set_defaults(
     VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params) {
   if (!rsa_pss_params) {
     log_error("null ptr in rsa_pss_params");
@@ -53,7 +53,7 @@ static int vcprov_rsa_pss_params_30_set_defaults(
   return 1;
 }
 
-static const char *vcprov_rsa_mgf_nid2name(int mgf) {
+static const char *dpdkprov_rsa_mgf_nid2name(int mgf) {
   if (mgf == NID_mgf1)
     return SN_mgf1;
   log_error("unsupported mgf nid %d", mgf);
@@ -61,7 +61,7 @@ static const char *vcprov_rsa_mgf_nid2name(int mgf) {
 }
 
 static int
-vcprov_rsa_pss_params_30_set_hashalg(VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params,
+dpdkprov_rsa_pss_params_30_set_hashalg(VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params,
                                       int maskgenhashalg_nid) {
   if (!rsa_pss_params) {
     log_error("null ptr rsa_pss_params");
@@ -71,7 +71,7 @@ vcprov_rsa_pss_params_30_set_hashalg(VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params,
   return 1;
 }
 
-static int vcprov_rsa_pss_params_30_set_maskgenhashalg(
+static int dpdkprov_rsa_pss_params_30_set_maskgenhashalg(
     VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params, int maskgenhashalg_nid) {
   if (!rsa_pss_params) {
     log_error("null ptr rsa_pss_params");
@@ -82,7 +82,7 @@ static int vcprov_rsa_pss_params_30_set_maskgenhashalg(
 }
 
 static int
-vcprov_rsa_pss_params_30_set_saltlen(VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params,
+dpdkprov_rsa_pss_params_30_set_saltlen(VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params,
                                       int saltlen) {
   if (!rsa_pss_params) {
     log_error("null ptr rsa_pss_params");
@@ -92,7 +92,7 @@ vcprov_rsa_pss_params_30_set_saltlen(VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params,
   return 1;
 }
 
-static int vcprov_rsa_pss_params_30_maskgenalg(
+static int dpdkprov_rsa_pss_params_30_maskgenalg(
     const VCPROV_RSA_PSS_PARAMS_30 *rsa_pss_params) {
   if (!rsa_pss_params)
     return default_RSASSA_PSS_params.mask_gen.algorithm_nid;
@@ -117,9 +117,9 @@ static int meth2nid(const void *meth,
   return NID_undef;
 }
 
-int vcprov_rsa_oaeppss_md2nid(const EVP_MD *md) {
-  return meth2nid(md, md_is_a, vcprov_oaeppss_name_nid_map,
-                  OSSL_NELEM(vcprov_oaeppss_name_nid_map));
+int dpdkprov_rsa_oaeppss_md2nid(const EVP_MD *md) {
+  return meth2nid(md, md_is_a, dpdkprov_oaeppss_name_nid_map,
+                  OSSL_NELEM(dpdkprov_oaeppss_name_nid_map));
 }
 
 /// @brief Parse and set RSA-PSS parameters from OSSL_PARAM array.
@@ -141,7 +141,7 @@ int vcprov_rsa_oaeppss_md2nid(const EVP_MD *md) {
 /// @return 1 on success, 0 on failure.
 
 static int
-vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
+dpdkprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
                                    int *default_set, const OSSL_PARAM params[],
                                    OSSL_LIB_CTX *libctx) {
   const OSSL_PARAM *param_md, *param_mgf, *param_mgf1md, *param_saltlen;
@@ -164,7 +164,7 @@ vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
   // start by setting default values, and let each param override by provided
   if (!*default_set && (param_md != NULL || param_mgf != NULL ||
                         param_mgf1md != NULL || param_saltlen != NULL)) {
-    if (!vcprov_rsa_pss_params_30_set_defaults(pss_params)) {
+    if (!dpdkprov_rsa_pss_params_30_set_defaults(pss_params)) {
       log_error("failed to set default pss_params");
       return 0;
     }
@@ -172,7 +172,7 @@ vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
   }
 
   if (param_mgf) {
-    int default_maskgenalg_nid = vcprov_rsa_pss_params_30_maskgenalg(NULL);
+    int default_maskgenalg_nid = dpdkprov_rsa_pss_params_30_maskgenalg(NULL);
     const char *mgfname = NULL;
     if (param_mgf->data_type == OSSL_PARAM_UTF8_STRING) {
       mgfname = param_mgf->data;
@@ -181,7 +181,7 @@ vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
       return 0;
     }
 
-    if (OPENSSL_strcasecmp(param_mgf->data, vcprov_rsa_mgf_nid2name(
+    if (OPENSSL_strcasecmp(param_mgf->data, dpdkprov_rsa_mgf_nid2name(
                                                 default_maskgenalg_nid)) != 0) {
       log_error("mgf name compare failed!");
       return 0;
@@ -200,8 +200,8 @@ vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
     }
 
     if ((md = EVP_MD_fetch(libctx, mdname, NULL)) == NULL ||
-        !vcprov_rsa_pss_params_30_set_hashalg(
-            pss_params, vcprov_rsa_oaeppss_md2nid(md))) {
+        !dpdkprov_rsa_pss_params_30_set_hashalg(
+            pss_params, dpdkprov_rsa_oaeppss_md2nid(md))) {
       log_error("failed to fetch md or set hashalg");
       goto err;
     }
@@ -217,8 +217,8 @@ vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
     }
 
     if ((mgf1md = EVP_MD_fetch(libctx, mgf1mdname, NULL)) == NULL ||
-        !vcprov_rsa_pss_params_30_set_maskgenhashalg(
-            pss_params, vcprov_rsa_oaeppss_md2nid(mgf1md))) {
+        !dpdkprov_rsa_pss_params_30_set_maskgenhashalg(
+            pss_params, dpdkprov_rsa_oaeppss_md2nid(mgf1md))) {
       log_error("failed to get mgf1md or set hashgenalg");
       goto err;
     }
@@ -226,7 +226,7 @@ vcprov_rsa_pss_params_30_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
 
   if (param_saltlen) {
     if (!OSSL_PARAM_get_int(param_saltlen, &saltlen) ||
-        !vcprov_rsa_pss_params_30_set_saltlen(pss_params, saltlen)) {
+        !dpdkprov_rsa_pss_params_30_set_saltlen(pss_params, saltlen)) {
       log_error("failed to get salt len or set salt len for pss_params");
       goto err;
     }
@@ -259,10 +259,10 @@ err:
 ///
 /// @return 1 on success, 0 on failure.
 
-int vcprov_pss_params_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
+int dpdkprov_pss_params_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
                                 int *default_sets, const OSSL_PARAM *params,
                                 int rsa_type, OSSL_LIB_CTX *libctx) {
-  if (!vcprov_rsa_pss_params_30_fromdata(pss_params, default_sets, params,
+  if (!dpdkprov_rsa_pss_params_30_fromdata(pss_params, default_sets, params,
                                           libctx)) {
     log_error("failed to set for pss_params");
     return 0;
@@ -270,7 +270,7 @@ int vcprov_pss_params_fromdata(VCPROV_RSA_PSS_PARAMS_30 *pss_params,
 
   // if is not a PSS type rsa, then this func should not be called
   if (rsa_type != RSA_FLAG_TYPE_RSASSAPSS &&
-      !vcprov_rsa_pss_params_30_is_unrestricted(pss_params)) {
+      !dpdkprov_rsa_pss_params_30_is_unrestricted(pss_params)) {
     log_error("cur rsa is not PSS type, this func should not be called");
     return 0;
   }
@@ -293,7 +293,7 @@ DEFINE_SPECIAL_STACK_OF_CONST(BIGNUM_const, BIGNUM)
 ///
 /// @return Pointer to the newly allocated VCPROV_RSA structure, or NULL on
 /// failure.
-VCPROV_RSA *vcprov_rsa_new_with_ctx(OSSL_LIB_CTX *libctx) {
+VCPROV_RSA *dpdkprov_rsa_new_with_ctx(OSSL_LIB_CTX *libctx) {
   VCPROV_RSA *ret = OPENSSL_zalloc(sizeof(*ret));
   if (!ret) {
     log_error("failed to alloc for VCPROV_RSA");
@@ -302,7 +302,7 @@ VCPROV_RSA *vcprov_rsa_new_with_ctx(OSSL_LIB_CTX *libctx) {
 
   // FIXME: lock
 
-  if (!vcprov_new_ref(&ret->referecens, 1)) {
+  if (!dpdkprov_new_ref(&ret->referecens, 1)) {
     log_error("failed to new ref for VCPROV_RSA");
     OPENSSL_free(ret);
     return NULL;
@@ -313,17 +313,17 @@ VCPROV_RSA *vcprov_rsa_new_with_ctx(OSSL_LIB_CTX *libctx) {
   return ret;
 }
 
-OSSL_LIB_CTX *vcprov_rsa_get0_libctx(VCPROV_RSA *r) { return r->libctx; }
+OSSL_LIB_CTX *dpdkprov_rsa_get0_libctx(VCPROV_RSA *r) { return r->libctx; }
 
-static const BIGNUM *vcprov_rsa_get0_p(const RSA *r) { return r->p; }
+static const BIGNUM *dpdkprov_rsa_get0_p(const RSA *r) { return r->p; }
 
-static const BIGNUM *vcprov_rsa_get0_q(const RSA *r) { return r->q; }
+static const BIGNUM *dpdkprov_rsa_get0_q(const RSA *r) { return r->q; }
 
-static const BIGNUM *vcprov_rsa_get0_dmp1(const RSA *r) { return r->dmp1; }
+static const BIGNUM *dpdkprov_rsa_get0_dmp1(const RSA *r) { return r->dmp1; }
 
-static const BIGNUM *vcprov_rsa_get0_dmq1(const RSA *r) { return r->dmq1; }
+static const BIGNUM *dpdkprov_rsa_get0_dmq1(const RSA *r) { return r->dmq1; }
 
-static const BIGNUM *vcprov_rsa_get0_iqmp(const RSA *r) { return r->iqmp; }
+static const BIGNUM *dpdkprov_rsa_get0_iqmp(const RSA *r) { return r->iqmp; }
 
 /// @brief Collects all CRT-related RSA parameters into separate stacks.
 ///
@@ -338,7 +338,7 @@ static const BIGNUM *vcprov_rsa_get0_iqmp(const RSA *r) { return r->iqmp; }
 /// @param coeffs   Stack to receive the coefficient (iqmp).
 ///
 /// @return 1 on success, 0 on failure.
-static int vcprov_rsa_get0_all_params(VCPROV_RSA *r,
+static int dpdkprov_rsa_get0_all_params(VCPROV_RSA *r,
                                        STACK_OF(BIGNUM_const) * primes,
                                        STACK_OF(BIGNUM_const) * exps,
                                        STACK_OF(BIGNUM_const) * coeffs) {
@@ -348,15 +348,15 @@ static int vcprov_rsa_get0_all_params(VCPROV_RSA *r,
   }
 
   // if |p| is NULL, there are no crt params
-  if (vcprov_rsa_get0_p(r) == NULL) {
+  if (dpdkprov_rsa_get0_p(r) == NULL) {
     return 1;
   }
 
-  sk_BIGNUM_const_push(primes, vcprov_rsa_get0_p(r));
-  sk_BIGNUM_const_push(primes, vcprov_rsa_get0_q(r));
-  sk_BIGNUM_const_push(exps, vcprov_rsa_get0_dmp1(r));
-  sk_BIGNUM_const_push(exps, vcprov_rsa_get0_dmq1(r));
-  sk_BIGNUM_const_push(coeffs, vcprov_rsa_get0_iqmp(r));
+  sk_BIGNUM_const_push(primes, dpdkprov_rsa_get0_p(r));
+  sk_BIGNUM_const_push(primes, dpdkprov_rsa_get0_q(r));
+  sk_BIGNUM_const_push(exps, dpdkprov_rsa_get0_dmp1(r));
+  sk_BIGNUM_const_push(exps, dpdkprov_rsa_get0_dmq1(r));
+  sk_BIGNUM_const_push(coeffs, dpdkprov_rsa_get0_iqmp(r));
   return 1;
 }
 
@@ -418,7 +418,7 @@ static int derive_and_set_crt_params(VCPROV_RSA *rsa, BN_CTX *ctx) {
   }
 
   // Set the CRT parameters in the RSA structure
-  if (!vcprov_rsa_set0_crt_params(rsa, dmp1, dmq1, iqmp)) {
+  if (!dpdkprov_rsa_set0_crt_params(rsa, dmp1, dmq1, iqmp)) {
     log_error("failed to set crt params");
     goto err;
   }
@@ -499,7 +499,7 @@ int import_rsa_private_key(VCPROV_RSA *rsa, const OSSL_PARAM *params,
   }
 
   log_trace("n: %p, e: %p, d: %p", n, e, d);
-  if (!vcprov_rsa_set0_key(rsa, n, e, d)) {
+  if (!dpdkprov_rsa_set0_key(rsa, n, e, d)) {
     log_error("failed to set key");
     goto err;
   }
@@ -511,7 +511,7 @@ int import_rsa_private_key(VCPROV_RSA *rsa, const OSSL_PARAM *params,
 
   if (is_private) {
     if (p && q) {
-      if (!vcprov_rsa_set0_factors(rsa, p, q)) {
+      if (!dpdkprov_rsa_set0_factors(rsa, p, q)) {
         log_error("failed to set factors");
         goto err;
       }
@@ -539,7 +539,7 @@ err:
   return 0;
 }
 
-int vcprov_rsa_pss_params_30_copy(VCPROV_RSA_PSS_PARAMS_30 *to,
+int dpdkprov_rsa_pss_params_30_copy(VCPROV_RSA_PSS_PARAMS_30 *to,
                                    const VCPROV_RSA_PSS_PARAMS_30 *from) {
   memcpy(to, from, sizeof(*to));
   return 1;
@@ -559,7 +559,7 @@ int vcprov_rsa_pss_params_30_copy(VCPROV_RSA_PSS_PARAMS_30 *to,
 /// @param bn     Pointer to the BIGNUM value to set.
 ///
 /// @return 1 on success, 0 on failure.
-static int vcprov_param_build_set_bn(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
+static int dpdkprov_param_build_set_bn(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
                                       const char *key, const BIGNUM *bn) {
   if (bld != NULL)
     return OSSL_PARAM_BLD_push_BN(bld, key, bn);
@@ -585,7 +585,7 @@ static int vcprov_param_build_set_bn(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
 /// @param stk    Stack of BIGNUM_const values to set.
 ///
 /// @return 1 on success, 0 on failure.
-static int vcprov_param_build_set_multi_key_bn(OSSL_PARAM_BLD *bld,
+static int dpdkprov_param_build_set_multi_key_bn(OSSL_PARAM_BLD *bld,
                                                 OSSL_PARAM *params,
                                                 const char *names[],
                                                 STACK_OF(BIGNUM_const) * stk) {
@@ -631,7 +631,7 @@ static int vcprov_param_build_set_multi_key_bn(OSSL_PARAM_BLD *bld,
 /// @param include_private Nonzero to include private key components.
 ///
 /// @return 1 on success, 0 on failure.
-int vcprov_rsa_todata(VCPROV_RSA *rsa, OSSL_PARAM_BLD *bld,
+int dpdkprov_rsa_todata(VCPROV_RSA *rsa, OSSL_PARAM_BLD *bld,
                        OSSL_PARAM *params, int include_private) {
   int ret = 0;
   const BIGNUM *rsa_d = NULL, *rsa_n = NULL, *rsa_e = NULL;
@@ -642,27 +642,27 @@ int vcprov_rsa_todata(VCPROV_RSA *rsa, OSSL_PARAM_BLD *bld,
     log_error("null ptr in rsa/factors/exps/coeffs");
     goto cleanup;
   }
-  rsa_n = vcprov_rsa_get0_n(rsa);
-  rsa_e = vcprov_rsa_get0_e(rsa);
-  rsa_d = vcprov_rsa_get0_d(rsa);
-  vcprov_rsa_get0_all_params(rsa, factors, exps, coeffs);
+  rsa_n = dpdkprov_rsa_get0_n(rsa);
+  rsa_e = dpdkprov_rsa_get0_e(rsa);
+  rsa_d = dpdkprov_rsa_get0_d(rsa);
+  dpdkprov_rsa_get0_all_params(rsa, factors, exps, coeffs);
 
-  if (!vcprov_param_build_set_bn(bld, params, OSSL_PKEY_PARAM_RSA_N, rsa_n) ||
-      !vcprov_param_build_set_bn(bld, params, OSSL_PKEY_PARAM_RSA_E, rsa_e)) {
+  if (!dpdkprov_param_build_set_bn(bld, params, OSSL_PKEY_PARAM_RSA_N, rsa_n) ||
+      !dpdkprov_param_build_set_bn(bld, params, OSSL_PKEY_PARAM_RSA_E, rsa_e)) {
     log_error("failed to set rsa_n/e");
     goto cleanup;
   }
 
   // chceck private key data
   if (include_private && rsa_d != NULL) {
-    if (!vcprov_param_build_set_bn(bld, params, OSSL_PKEY_PARAM_RSA_D,
+    if (!dpdkprov_param_build_set_bn(bld, params, OSSL_PKEY_PARAM_RSA_D,
                                     rsa_d) ||
-        !vcprov_param_build_set_multi_key_bn(
-            bld, params, vcprov_rsa_mp_factor_names, factors) ||
-        !vcprov_param_build_set_multi_key_bn(bld, params,
-                                              vcprov_rsa_mp_exp_names, exps) ||
-        !vcprov_param_build_set_multi_key_bn(
-            bld, params, vcprov_rsa_mp_coeff_names, coeffs)) {
+        !dpdkprov_param_build_set_multi_key_bn(
+            bld, params, dpdkprov_rsa_mp_factor_names, factors) ||
+        !dpdkprov_param_build_set_multi_key_bn(bld, params,
+                                              dpdkprov_rsa_mp_exp_names, exps) ||
+        !dpdkprov_param_build_set_multi_key_bn(
+            bld, params, dpdkprov_rsa_mp_coeff_names, coeffs)) {
       log_error("failed to set bn");
       goto cleanup;
     }
@@ -689,7 +689,7 @@ cleanup:
 ///
 /// @return The return value of the user-provided callback.
 
-int vcprov_rsa_gencb(int p, int n, BN_GENCB *cb) {
+int dpdkprov_rsa_gencb(int p, int n, BN_GENCB *cb) {
   VCPROV_RSA_GEN_CTX *gctx = BN_GENCB_get_arg(cb);
   OSSL_PARAM params[] = {OSSL_PARAM_END, OSSL_PARAM_END, OSSL_PARAM_END};
   params[0] = OSSL_PARAM_construct_int(OSSL_GEN_PARAM_POTENTIAL, &p);
@@ -699,7 +699,7 @@ int vcprov_rsa_gencb(int p, int n, BN_GENCB *cb) {
 
 static const OSSL_PARAM rsa_key_types[] = {RSA_KEY_TYPES() OSSL_PARAM_END};
 
-const OSSL_PARAM *vcprov_rsa_imexport_types(int selection) {
+const OSSL_PARAM *dpdkprov_rsa_imexport_types(int selection) {
   if ((selection & OSSL_KEYMGMT_SELECT_KEYPAIR) != 0)
     return rsa_key_types;
   log_error("no match in supported key types with passed in selection=%d",
@@ -707,7 +707,7 @@ const OSSL_PARAM *vcprov_rsa_imexport_types(int selection) {
   return NULL;
 }
 
-static int vcprov_param_build_set_utf8_string(OSSL_PARAM_BLD *bld,
+static int dpdkprov_param_build_set_utf8_string(OSSL_PARAM_BLD *bld,
                                                OSSL_PARAM *p, const char *key,
                                                const char *buf) {
   if (bld)
@@ -719,7 +719,7 @@ static int vcprov_param_build_set_utf8_string(OSSL_PARAM_BLD *bld,
   return 1;
 }
 
-static int vcprov_param_build_set_int(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
+static int dpdkprov_param_build_set_int(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
                                        const char *key, int num) {
   if (bld)
     return OSSL_PARAM_BLD_push_int(bld, key, num);
@@ -730,7 +730,7 @@ static int vcprov_param_build_set_int(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
   return 1;
 }
 
-/// @brief Serializes vcprov RSA-PSS parameters into an OSSL_PARAM array or
+/// @brief Serializes dpdkprov RSA-PSS parameters into an OSSL_PARAM array or
 /// builder.
 ///
 /// This function exports the provided VCPROV_RSA_PSS_PARAMS_30 structure into an
@@ -745,19 +745,19 @@ static int vcprov_param_build_set_int(OSSL_PARAM_BLD *bld, OSSL_PARAM *p,
 /// @param params      Optional OSSL_PARAM array to populate (may be NULL).
 ///
 /// @return 1 on success, 0 on failure.
-int vcprov_rsa_pss_params_30_todata(const VCPROV_RSA_PSS_PARAMS_30 *pss, OSSL_PARAM_BLD *bld, OSSL_PARAM *params) {
-  if (!vcprov_rsa_pss_params_30_is_unrestricted(pss)) {
-    int hashalg_nid = vcprov_rsa_pss_params_30_hashalg(pss);
-    int maskgenalg_nid = vcprov_rsa_pss_params_30_maskgenalg(pss);
-    int maskgenhashalg_nid = vcprov_rsa_pss_params_30_maskgenhashalg(pss);
-    int saltlen = vcprov_rsa_pss_params_30_saltlen(pss);
-    int default_hashalg_nid = vcprov_rsa_pss_params_30_hashalg(NULL);
-    int default_maskgenalg_nid = vcprov_rsa_pss_params_30_maskgenalg(NULL);
-    int default_maskgenhashalg_nid = vcprov_rsa_pss_params_30_maskgenhashalg(NULL);
-    int default_saltlen_nid = vcprov_rsa_pss_params_30_saltlen(NULL);
-    const char* mdname = (hashalg_nid == default_hashalg_nid ? NULL : vcprov_rsa_oaeppss_nid2name(hashalg_nid));
-    const char* mgfname = (maskgenalg_nid == default_maskgenalg_nid? NULL : vcprov_rsa_oaeppss_nid2name(maskgenalg_nid));
-    const char* mgf1mdname = (maskgenhashalg_nid == default_maskgenhashalg_nid ? NULL : vcprov_rsa_oaeppss_nid2name(maskgenhashalg_nid));
+int dpdkprov_rsa_pss_params_30_todata(const VCPROV_RSA_PSS_PARAMS_30 *pss, OSSL_PARAM_BLD *bld, OSSL_PARAM *params) {
+  if (!dpdkprov_rsa_pss_params_30_is_unrestricted(pss)) {
+    int hashalg_nid = dpdkprov_rsa_pss_params_30_hashalg(pss);
+    int maskgenalg_nid = dpdkprov_rsa_pss_params_30_maskgenalg(pss);
+    int maskgenhashalg_nid = dpdkprov_rsa_pss_params_30_maskgenhashalg(pss);
+    int saltlen = dpdkprov_rsa_pss_params_30_saltlen(pss);
+    int default_hashalg_nid = dpdkprov_rsa_pss_params_30_hashalg(NULL);
+    int default_maskgenalg_nid = dpdkprov_rsa_pss_params_30_maskgenalg(NULL);
+    int default_maskgenhashalg_nid = dpdkprov_rsa_pss_params_30_maskgenhashalg(NULL);
+    int default_saltlen_nid = dpdkprov_rsa_pss_params_30_saltlen(NULL);
+    const char* mdname = (hashalg_nid == default_hashalg_nid ? NULL : dpdkprov_rsa_oaeppss_nid2name(hashalg_nid));
+    const char* mgfname = (maskgenalg_nid == default_maskgenalg_nid? NULL : dpdkprov_rsa_oaeppss_nid2name(maskgenalg_nid));
+    const char* mgf1mdname = (maskgenhashalg_nid == default_maskgenhashalg_nid ? NULL : dpdkprov_rsa_oaeppss_nid2name(maskgenhashalg_nid));
     const char* key_md = OSSL_PKEY_PARAM_RSA_DIGEST;
     const char* key_mgf = OSSL_PKEY_PARAM_RSA_MASKGENFUNC;
     const char* key_mgf1_md = OSSL_PKEY_PARAM_RSA_MGF1_DIGEST;
@@ -766,9 +766,9 @@ int vcprov_rsa_pss_params_30_todata(const VCPROV_RSA_PSS_PARAMS_30 *pss, OSSL_PA
     // to ensure that the key isn't seen as unrestricted by the recipient
     // make sure that at least one PSS-related parameter is passed,
     // even if it has a default value; saltlen
-    if ((mdname != NULL && !vcprov_param_build_set_utf8_string(bld, params, key_md, mdname))
-  || (mgfname != NULL && !vcprov_param_build_set_utf8_string(bld, params, key_mgf, mgfname))
-  || (mgf1mdname != NULL && !vcprov_param_build_set_utf8_string(bld, params, key_mgf1_md, mgf1mdname)) || !vcprov_param_build_set_int(bld, params, key_saltlen, saltlen)) {
+    if ((mdname != NULL && !dpdkprov_param_build_set_utf8_string(bld, params, key_md, mdname))
+  || (mgfname != NULL && !dpdkprov_param_build_set_utf8_string(bld, params, key_mgf, mgfname))
+  || (mgf1mdname != NULL && !dpdkprov_param_build_set_utf8_string(bld, params, key_mgf1_md, mgf1mdname)) || !dpdkprov_param_build_set_int(bld, params, key_saltlen, saltlen)) {
       log_error("failed to set mdname/mgfname/mgf1mdname/saltlen");
       return 0;
     }
