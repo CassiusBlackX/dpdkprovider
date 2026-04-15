@@ -1,0 +1,19 @@
+openssl_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+alg_section = evp_properties
+
+[provider_sect]
+default = default_sect
+vcprov = vcprov_sect
+
+[vcprov_sect]
+activate = 1
+module = vcprov.so
+
+[default_sect]
+activate = 1
+
+[evp_properties]
+default_properties = ?provider=vcprov
